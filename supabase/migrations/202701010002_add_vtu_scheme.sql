@@ -21,6 +21,9 @@ alter table public.semesters
   check (scheme in ('2022', '2025'));
 
 alter table public.semesters
+  drop constraint if exists semesters_semester_number_key;
+
+alter table public.semesters
   drop constraint if exists semesters_scheme_semester_number_key;
 
 alter table public.semesters
