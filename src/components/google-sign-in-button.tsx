@@ -9,6 +9,7 @@ export default function GoogleSignInButton() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<AuthUser | null>(null);
   const [error, setError] = useState("");
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
@@ -16,11 +17,17 @@ export default function GoogleSignInButton() {
     supabase.auth.getUser().then(({ data, error: authError }) => {
       if (authError) setError(authError.message);
       setUser(data.user ? { email: data.user.email } : null);
+      if (data.user) {
+        const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+        setIsAdmin(profile?.role === "admin");
+      }
       setLoading(false);
     });
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setUser(session?.user ? { email: session.user.email } : null);
+      if (!session?.user) setIsAdmin(false);
+      else supabase.from("profiles").select("role").eq("id", session.user.id).maybeSingle().then(({ data: profile }) => setIsAdmin(profile?.role === "admin"));
       setLoading(false);
     });
 
@@ -63,6 +70,7 @@ export default function GoogleSignInButton() {
       ) : user ? (
         <div className="flex flex-col items-end gap-1">
           <span className="max-w-[220px] truncate text-xs text-[#687063]">Signed in as {user.email}</span>
+          {isAdmin && <a href="/admin" className="text-xs font-semibold text-[#71823a] hover:underline">Admin dashboard</a>}
           <button onClick={signOut} className="rounded-full border border-[#dfe2d5] px-5 py-2 text-sm font-semibold text-[#20221f] hover:bg-white">Sign out</button>
         </div>
       ) : (
