@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, FileText, Search, ShieldCheck, Sparkles } from "lucide-react";
+import GoogleSignInButton from "@/components/google-sign-in-button";
 
 const semesters = [
   { number: "03", name: "Third Semester", detail: "Core subjects and exam-ready notes", subjects: "Coming soon", href: "#catalog" },
@@ -18,9 +19,7 @@ export default function Home() {
             <a href="#catalog" className="hover:text-black">Explore notes</a>
             <a href="#how-it-works" className="hover:text-black">How it works</a>
           </nav>
-          <button disabled className="rounded-full bg-[#20221f] px-5 py-2.5 text-sm font-semibold text-white opacity-70" title="Google sign-in will be enabled after authentication setup">
-            Student login · coming soon
-          </button>
+          <GoogleSignInButton />
         </div>
       </header>
 
