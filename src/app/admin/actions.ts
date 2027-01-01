@@ -20,15 +20,16 @@ async function requireAdmin() {
 export async function createSemester(formData: FormData) {
   const supabase = await requireAdmin();
   const semester_number = Number(formData.get("semester_number"));
+  const scheme = String(formData.get("scheme") ?? "");
   const name = String(formData.get("name") ?? "").trim();
-  if (![3, 5].includes(semester_number) || !name) {
+  if (!((scheme === "2022" && semester_number === 5) || (scheme === "2025" && semester_number === 3)) || !name) {
     redirect("/admin?error=Enter%20a%20valid%20semester");
   }
   const { error } = await supabase
     .from("semesters")
     .upsert(
-      { semester_number, name, is_published: true },
-      { onConflict: "semester_number" }
+      { scheme, semester_number, name, is_published: true },
+      { onConflict: "scheme,semester_number" }
     );
   if (error) {
     console.error("Semester upsert failed:", error.message, error.code);
