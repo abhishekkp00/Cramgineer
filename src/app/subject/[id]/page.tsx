@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen, FileText, Layers3, ListChecks, NotebookPen, LockKeyhole } from "lucide-react";
+import { ArrowLeft, BookOpen, FileText, Layers3, ListChecks, NotebookPen } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import PurchaseButton from "@/components/purchase-button";
 
 const categories = [
   { id: "short_notes", title: "Short Notes", subtitle: "Concise, module-wise study notes.", icon: NotebookPen },
@@ -23,6 +24,12 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
   if (!subject) notFound();
 
   const semester = Array.isArray(subject.semesters) ? subject.semesters[0] : subject.semesters;
+  const { data: { user } } = await supabase.auth.getUser();
+  const { data: purchases } = user
+    ? await supabase.from("purchases").select("note_id").eq("student_id", user.id).eq("status", "paid")
+    : { data: [] as { note_id: string }[] };
+  const ownedNoteIds = new Set((purchases ?? []).map((purchase) => purchase.note_id));
+
   const { data: notes } = await supabase
     .from("notes")
     .select("id,title,description,content_type,note_type,module_number,price_paise")
@@ -49,7 +56,7 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
               {categoryNotes.length === 0 ? <p className="mt-5 rounded-xl bg-[#fafaf7] px-4 py-4 text-sm text-[#85887f]">Resources will be added here soon.</p> : <div className="mt-5 divide-y divide-[#eeeeea] border-t border-[#eeeeea]">
                 {categoryNotes.map(note=><article key={note.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-3"><FileText size={18} className="mt-0.5 shrink-0 text-[#879b42]"/><div><h3 className="font-semibold">{note.title}</h3><p className="mt-1 text-xs text-[#85887f]">{note.note_type === "module" ? `Module ${note.module_number}` : "Complete subject"}</p>{note.description && <p className="mt-2 text-sm text-[#777b70]">{note.description}</p>}</div></div>
-                  <div className="flex items-center justify-between gap-4 sm:justify-end"><span className="text-lg font-semibold">₹{(note.price_paise / 100).toFixed(0)}</span><span className="inline-flex items-center gap-2 rounded-xl bg-[#20221f] px-4 py-2.5 text-xs font-semibold text-white"><LockKeyhole size={14}/> Purchase access coming next</span></div>
+                  <div className="flex items-center justify-between gap-4 sm:justify-end"><span className="text-lg font-semibold">₹{(note.price_paise / 100).toFixed(0)}</span>{ownedNoteIds.has(note.id) ? <span className="rounded-xl bg-[#eff2e5] px-4 py-2.5 text-xs font-semibold text-[#657a31]">Purchased</span> : <PurchaseButton noteId={note.id} pricePaise={note.price_paise} />}</div>
                 </article>)}
               </div>}
               {categoryId === "important_questions" && <p className="mt-4 text-xs text-[#85887f]">Price starts at ₹9. Each published set should contain 8–10 exam-specific questions.</p>}
