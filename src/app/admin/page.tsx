@@ -19,7 +19,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     supabase.from("subjects").select("*", { count: "exact", head: true }),
     supabase.from("notes").select("*", { count: "exact", head: true }),
     supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "student"),
-    supabase.from("semesters").select("id,semester_number,name").order("semester_number"),
+    supabase.from("semesters").select("id,scheme,semester_number,name").order("scheme").order("semester_number"),
     supabase.from("subjects").select("id,title,subject_code,semester_id").order("title"),
     supabase.from("notes").select("id,title,note_type,module_number,price_paise,is_published,subject_id").order("created_at", { ascending: false }).limit(20),
   ]);
@@ -55,7 +55,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           <div className="rounded-2xl border border-[#e7e8df] bg-white p-6">
             <div className="mb-5 flex items-center gap-2"><Plus size={18}/><h2 className="text-lg font-semibold">Add semester</h2></div>
             <form action={createSemester} className="space-y-4">
-              <label className="block text-sm font-medium">Semester number<select name="semester_number" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5"><option value="3">3rd semester</option><option value="5">5th semester</option></select></label>
+              <label className="block text-sm font-medium">VTU scheme<select name="scheme" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5"><option value="2022">2022 Scheme</option><option value="2025">2025 Scheme</option></select></label><label className="block text-sm font-medium">Semester number<select name="semester_number" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5"><option value="5">5th semester (2022 scheme)</option><option value="3">3rd semester (2025 scheme)</option></select></label>
               <label className="block text-sm font-medium">Display name<input name="name" required placeholder="e.g. Third Semester" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
               <button className="rounded-xl bg-[#20221f] px-5 py-2.5 text-sm font-semibold text-white">Save semester</button>
             </form>
@@ -64,7 +64,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           <div className="rounded-2xl border border-[#e7e8df] bg-white p-6">
             <div className="mb-5 flex items-center gap-2"><Plus size={18}/><h2 className="text-lg font-semibold">Add subject</h2></div>
             <form action={createSubject} className="space-y-4">
-              <label className="block text-sm font-medium">Semester<select name="semester_id" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5">{(semesters ?? []).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+              <label className="block text-sm font-medium">Semester<select name="semester_id" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5">{(semesters ?? []).map(s=><option key={s.id} value={s.id}>{s.scheme} Scheme · {s.name}</option>)}</select></label>
               <label className="block text-sm font-medium">Subject code<input name="subject_code" required placeholder="BCS501" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
               <label className="block text-sm font-medium">Subject name<input name="title" required placeholder="Database Management Systems" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
               <label className="block text-sm font-medium">Description <span className="text-[#888]">(optional)</span><input name="description" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
