@@ -40,7 +40,7 @@ export default async function SchemePage({ params }: { params: Promise<{ scheme:
               <h2 className="mt-5 text-xl font-semibold">{semester.name}</h2>
               <p className="mt-1 text-sm text-[#777b70]">Semester {semester.semester_number}</p>
               <div className="mt-5 border-t border-[#eeeeea] pt-4">
-                {!semesterSubjects.length ? <p className="text-sm text-[#85887f]">Subjects will be added soon.</p> : <ul className="space-y-3">{semesterSubjects.map(subject=><li key={subject.id} className="flex items-start justify-between gap-3 text-sm"><div><p className="font-semibold">{subject.title}</p><p className="mt-0.5 text-xs text-[#85887f]">{subject.subject_code}</p></div><ArrowRight size={16} className="mt-1 shrink-0 text-[#879b42]"/></li>)}</ul>}
+                {!semesterSubjects.length ? <p className="text-sm text-[#85887f]">Subjects will be added soon.</p> : <ul className="space-y-3">{semesterSubjects.map(subject=><li key={subject.id}><Link href={`/subject/${subject.id}`} className="flex items-start justify-between gap-3 text-sm hover:text-[#778b3d]"><div><p className="font-semibold">{subject.title}</p><p className="mt-0.5 text-xs text-[#85887f]">{subject.subject_code}</p></div><ArrowRight size={16} className="mt-1 shrink-0 text-[#879b42]"/></Link></li>)}</ul>}
               </div>
             </section>;
           })}
