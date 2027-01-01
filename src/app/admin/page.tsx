@@ -1,0 +1,101 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { BookOpen, FileText, GraduationCap, IndianRupee, Plus, ShieldCheck } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
+import { createNote, createSemester, createSubject } from "./actions";
+
+type SearchParams = Promise<{ success?: string; error?: string }>;
+
+export default async function AdminPage({ searchParams }: { searchParams: SearchParams }) {
+  const params = await searchParams;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/");
+  const { data: profile } = await supabase.from("profiles").select("role,email,full_name").eq("id", user.id).single();
+  if (profile?.role !== "admin") redirect("/");
+
+  const [{ count: semesterCount }, { count: subjectCount }, { count: noteCount }, { count: studentCount }, { data: semesters }, { data: subjects }, { data: notes }] = await Promise.all([
+    supabase.from("semesters").select("*", { count: "exact", head: true }),
+    supabase.from("subjects").select("*", { count: "exact", head: true }),
+    supabase.from("notes").select("*", { count: "exact", head: true }),
+    supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "student"),
+    supabase.from("semesters").select("id,semester_number,name").order("semester_number"),
+    supabase.from("subjects").select("id,title,subject_code,semester_id").order("title"),
+    supabase.from("notes").select("id,title,note_type,module_number,price_paise,is_published,subject_id").order("created_at", { ascending: false }).limit(20),
+  ]);
+
+  const semesterById = new Map((semesters ?? []).map(s => [s.id, s.name]));
+  const subjectById = new Map((subjects ?? []).map(s => [s.id, s]));
+  const statCards = [
+    { label: "Semesters", value: semesterCount ?? 0, icon: GraduationCap },
+    { label: "Subjects", value: subjectCount ?? 0, icon: BookOpen },
+    { label: "Notes", value: noteCount ?? 0, icon: FileText },
+    { label: "Students", value: studentCount ?? 0, icon: ShieldCheck },
+  ];
+
+  return (
+    <main className="min-h-screen bg-[#f7f7f2] text-[#20221f]">
+      <header className="border-b border-[#e6e7de] bg-white">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
+          <Link href="/" className="flex items-center gap-2 font-bold text-lg"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#20221f] text-[#d9f27a]"><BookOpen size={18}/></span>Cramgineer <span className="text-xs font-medium text-[#7c8e40]">ADMIN</span></Link>
+          <div className="text-right"><p className="text-sm font-semibold">{profile.full_name || profile.email}</p><p className="text-xs text-[#777b70]">Administrator</p></div>
+        </div>
+      </header>
+      <div className="mx-auto max-w-7xl px-5 py-9">
+        <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#879b42]">Control centre</p><h1 className="mt-2 text-3xl font-semibold tracking-tight">Admin dashboard</h1><p className="mt-2 text-sm text-[#777b70]">Manage your VTU catalogue and published study material.</p></div><span className="rounded-full border border-[#dfe5cb] bg-white px-3 py-2 text-xs font-semibold text-[#71823a]">Signed in as admin</span></div>
+
+        {params.success && <p role="status" className="mt-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{params.success}</p>}
+        {params.error && <p role="alert" className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{params.error}</p>}
+
+        <section className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {statCards.map(({label,value,icon:Icon})=><div key={label} className="rounded-2xl border border-[#e7e8df] bg-white p-5"><div className="flex items-center justify-between text-sm text-[#777b70]"><span>{label}</span><Icon size={18}/></div><p className="mt-3 text-3xl font-semibold">{value}</p></div>)}
+        </section>
+
+        <section className="mt-9 grid gap-6 lg:grid-cols-2">
+          <div className="rounded-2xl border border-[#e7e8df] bg-white p-6">
+            <div className="mb-5 flex items-center gap-2"><Plus size={18}/><h2 className="text-lg font-semibold">Add semester</h2></div>
+            <form action={createSemester} className="space-y-4">
+              <label className="block text-sm font-medium">Semester number<select name="semester_number" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5"><option value="3">3rd semester</option><option value="5">5th semester</option></select></label>
+              <label className="block text-sm font-medium">Display name<input name="name" required defaultValue="Third Semester" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
+              <button className="rounded-xl bg-[#20221f] px-5 py-2.5 text-sm font-semibold text-white">Save semester</button>
+            </form>
+          </div>
+
+          <div className="rounded-2xl border border-[#e7e8df] bg-white p-6">
+            <div className="mb-5 flex items-center gap-2"><Plus size={18}/><h2 className="text-lg font-semibold">Add subject</h2></div>
+            <form action={createSubject} className="space-y-4">
+              <label className="block text-sm font-medium">Semester<select name="semester_id" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5">{(semesters ?? []).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
+              <label className="block text-sm font-medium">Subject code<input name="subject_code" required placeholder="BCS501" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
+              <label className="block text-sm font-medium">Subject name<input name="title" required placeholder="Database Management Systems" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
+              <label className="block text-sm font-medium">Description <span className="text-[#888]">(optional)</span><input name="description" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
+              <button disabled={!semesters?.length} className="rounded-xl bg-[#20221f] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">Save subject</button>
+            </form>
+          </div>
+        </section>
+
+        <section className="mt-6 rounded-2xl border border-[#e7e8df] bg-white p-6">
+          <div className="mb-5 flex items-center gap-2"><Plus size={18}/><h2 className="text-lg font-semibold">Publish notes</h2></div>
+          <form action={createNote} className="grid gap-4 md:grid-cols-2">
+            <label className="text-sm font-medium">Subject<select name="subject_id" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5">{(subjects ?? []).map(s=><option key={s.id} value={s.id}>{s.subject_code} — {s.title}</option>)}</select></label>
+            <label className="text-sm font-medium">Note type<select name="note_type" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5"><option value="module">Individual module</option><option value="complete_subject">Complete subject</option></select></label>
+            <label className="text-sm font-medium">Title<input name="title" required placeholder="Module 1 — Introduction" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
+            <label className="text-sm font-medium">Module number (1–10; used for module notes)<input name="module_number" type="number" min="1" max="10" defaultValue="1" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
+            <label className="text-sm font-medium">Price (INR)<input name="price_rupees" type="number" min="0" step="1" required placeholder="29" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
+            <label className="text-sm font-medium">Google Drive file ID<input name="drive_file_id" required placeholder="Paste the file ID, not a public link" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
+            <label className="text-sm font-medium md:col-span-2">Description <span className="text-[#888]">(optional)</span><textarea name="description" rows={2} className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
+            <div className="md:col-span-2"><p className="mb-3 text-xs leading-5 text-[#777b70]">The Drive file ID is stored in an admin-only table. Do not make the PDF publicly accessible. Secure student delivery will be added with the payment integration.</p><button disabled={!subjects?.length} className="rounded-xl bg-[#20221f] px-5 py-3 text-sm font-semibold text-white disabled:opacity-40">Publish note</button></div>
+          </form>
+        </section>
+
+        <section className="mt-6 rounded-2xl border border-[#e7e8df] bg-white p-6">
+          <h2 className="text-lg font-semibold">Recently added notes</h2>
+          <div className="mt-4 divide-y divide-[#eeeeea]">
+            {!notes?.length && <p className="py-6 text-sm text-[#777b70]">No notes published yet.</p>}
+            {(notes ?? []).map(note=><div key={note.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-semibold">{note.title}</p><p className="mt-1 text-xs text-[#777b70]">{subjectById.get(note.subject_id)?.subject_code ?? "Subject"} · {note.note_type === "module" ? `Module ${note.module_number}` : "Complete subject"}</p></div><div className="text-right"><p className="font-semibold">₹{(note.price_paise/100).toFixed(0)}</p><p className="text-xs text-[#778344]">{note.is_published ? "Published" : "Draft"}</p></div></div>)}
+          </div>
+        </section>
+        <p className="mt-8 text-center text-xs text-[#898c84]">Cramgineer · Admin access is checked on the server for every dashboard request and write action.</p>
+      </div>
+    </main>
+  );
+}
