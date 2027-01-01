@@ -56,7 +56,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             <div className="mb-5 flex items-center gap-2"><Plus size={18}/><h2 className="text-lg font-semibold">Add semester</h2></div>
             <form action={createSemester} className="space-y-4">
               <label className="block text-sm font-medium">Semester number<select name="semester_number" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5"><option value="3">3rd semester</option><option value="5">5th semester</option></select></label>
-              <label className="block text-sm font-medium">Display name<input name="name" required defaultValue="Third Semester" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
+              <label className="block text-sm font-medium">Display name<input name="name" required placeholder="e.g. Third Semester" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
               <button className="rounded-xl bg-[#20221f] px-5 py-2.5 text-sm font-semibold text-white">Save semester</button>
             </form>
           </div>
