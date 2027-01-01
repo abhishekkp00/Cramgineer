@@ -14,7 +14,7 @@ export default function GoogleSignInButton() {
   useEffect(() => {
     const supabase = createClient();
 
-    supabase.auth.getUser().then(({ data, error: authError }) => {
+    supabase.auth.getUser().then(async ({ data, error: authError }) => {
       if (authError) setError(authError.message);
       setUser(data.user ? { email: data.user.email } : null);
       if (data.user) {
