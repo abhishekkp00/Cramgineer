@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen, FileText, LockKeyhole } from "lucide-react";
+import { ArrowLeft, BookOpen, FileText, Layers3, ListChecks, NotebookPen, LockKeyhole } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+
+const categories = [
+  { id: "short_notes", title: "Short Notes", subtitle: "Concise, module-wise study notes.", icon: NotebookPen },
+  { id: "cheat_sheet", title: "Cheat Sheets", subtitle: "Quick-reference material for revision.", icon: Layers3 },
+  { id: "important_questions", title: "Important Questions", subtitle: "8–10 exam-focused questions selected for revision.", icon: ListChecks },
+] as const;
 
 export default async function SubjectPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,10 +25,9 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
   const semester = Array.isArray(subject.semesters) ? subject.semesters[0] : subject.semesters;
   const { data: notes } = await supabase
     .from("notes")
-    .select("id,title,description,note_type,module_number,price_paise")
+    .select("id,title,description,content_type,note_type,module_number,price_paise")
     .eq("subject_id", subject.id)
     .eq("is_published", true)
-    .order("note_type")
     .order("module_number");
 
   return (
@@ -33,12 +38,25 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
         <h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">{subject.title}</h1>
         <p className="mt-2 text-sm text-[#777b70]">{subject.subject_code}</p>
         {subject.description && <p className="mt-5 max-w-2xl text-sm leading-6 text-[#777b70]">{subject.description}</p>}
-        <div className="mt-9 flex items-center justify-between"><h2 className="text-xl font-semibold">Available notes</h2><span className="text-xs text-[#85887f]">{notes?.length ?? 0} items</span></div>
-        {!notes?.length && <div className="mt-4 rounded-2xl border border-[#e7e8df] bg-white p-8 text-sm text-[#777b70]">Notes for this subject will be published soon.</div>}
-        <div className="mt-4 grid gap-3">
-          {(notes ?? []).map(note=><article key={note.id} className="flex flex-col gap-4 rounded-2xl border border-[#e7e8df] bg-white p-5 sm:flex-row sm:items-center sm:justify-between"><div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#eff2e5] text-[#778b3d]"><FileText size={18}/></span><div><h3 className="font-semibold">{note.title}</h3><p className="mt-1 text-xs text-[#85887f]">{note.note_type === "module" ? `Module ${note.module_number}` : "Complete subject notes"}</p>{note.description && <p className="mt-2 text-sm text-[#777b70]">{note.description}</p>}</div></div><div className="flex items-center justify-between gap-4 sm:justify-end"><span className="text-lg font-semibold">₹{(note.price_paise / 100).toFixed(0)}</span><span className="inline-flex items-center gap-2 rounded-xl bg-[#20221f] px-4 py-2.5 text-xs font-semibold text-white"><LockKeyhole size={14}/> Purchase access coming next</span></div></article>)}
+        <div className="mt-10 grid gap-5">
+          {categories.map(({id: categoryId,title,subtitle,icon: Icon}) => {
+            const categoryNotes = (notes ?? []).filter(note => (note.content_type ?? "short_notes") === categoryId);
+            return <section key={categoryId} className="rounded-2xl border border-[#e7e8df] bg-white p-6">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#eff2e5] text-[#778b3d]"><Icon size={20}/></span><div><h2 className="text-xl font-semibold">{title}</h2><p className="mt-1 text-sm text-[#777b70]">{subtitle}</p></div></div>
+                <span className="rounded-full bg-[#f1f4e8] px-3 py-1 text-xs font-semibold text-[#74833e]">{categoryNotes.length} {categoryNotes.length === 1 ? "resource" : "resources"}</span>
+              </div>
+              {categoryNotes.length === 0 ? <p className="mt-5 rounded-xl bg-[#fafaf7] px-4 py-4 text-sm text-[#85887f]">Resources will be added here soon.</p> : <div className="mt-5 divide-y divide-[#eeeeea] border-t border-[#eeeeea]">
+                {categoryNotes.map(note=><article key={note.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-start gap-3"><FileText size={18} className="mt-0.5 shrink-0 text-[#879b42]"/><div><h3 className="font-semibold">{note.title}</h3><p className="mt-1 text-xs text-[#85887f]">{note.note_type === "module" ? `Module ${note.module_number}` : "Complete subject"}</p>{note.description && <p className="mt-2 text-sm text-[#777b70]">{note.description}</p>}</div></div>
+                  <div className="flex items-center justify-between gap-4 sm:justify-end"><span className="text-lg font-semibold">₹{(note.price_paise / 100).toFixed(0)}</span><span className="inline-flex items-center gap-2 rounded-xl bg-[#20221f] px-4 py-2.5 text-xs font-semibold text-white"><LockKeyhole size={14}/> Purchase access coming next</span></div>
+                </article>)}
+              </div>}
+              {categoryId === "important_questions" && <p className="mt-4 text-xs text-[#85887f]">Price starts at ₹9. Each published set should contain 8–10 exam-specific questions.</p>}
+            </section>;
+          })}
         </div>
-        <p className="mt-8 text-xs leading-5 text-[#85887f]">PDFs remain private. Purchase verification and secure viewing/download links will be connected before accepting payments.</p>
+        <p className="mt-8 text-xs leading-5 text-[#85887f]">PDFs remain private. Payment verification and secure viewing/download links will be implemented before accepting payments.</p>
       </div>
     </main>
   );
