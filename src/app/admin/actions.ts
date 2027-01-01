@@ -24,8 +24,16 @@ export async function createSemester(formData: FormData) {
   if (![3, 5].includes(semester_number) || !name) {
     redirect("/admin?error=Enter%20a%20valid%20semester");
   }
-  const { error } = await supabase.from("semesters").insert({ semester_number, name, is_published: true });
-  if (error) redirect("/admin?error=Could%20not%20create%20semester");
+  const { error } = await supabase
+    .from("semesters")
+    .upsert(
+      { semester_number, name, is_published: true },
+      { onConflict: "semester_number" }
+    );
+  if (error) {
+    console.error("Semester upsert failed:", error.message, error.code);
+    redirect("/admin?error=Could%20not%20save%20semester");
+  }
   revalidatePath("/admin");
   redirect("/admin?success=Semester%20created");
 }
