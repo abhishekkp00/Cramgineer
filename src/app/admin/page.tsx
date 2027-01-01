@@ -21,7 +21,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "student"),
     supabase.from("semesters").select("id,scheme,semester_number,name").order("scheme").order("semester_number"),
     supabase.from("subjects").select("id,title,subject_code,semester_id").order("title"),
-    supabase.from("notes").select("id,title,note_type,module_number,price_paise,is_published,subject_id").order("created_at", { ascending: false }).limit(20),
+    supabase.from("notes").select("id,title,content_type,note_type,module_number,price_paise,is_published,subject_id").order("created_at", { ascending: false }).limit(20),
   ]);
 
   const semesterById = new Map((semesters ?? []).map(s => [s.id, s.name]));
@@ -77,10 +77,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           <div className="mb-5 flex items-center gap-2"><Plus size={18}/><h2 className="text-lg font-semibold">Publish notes</h2></div>
           <form action={createNote} className="grid gap-4 md:grid-cols-2">
             <label className="text-sm font-medium">Subject<select name="subject_id" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5">{(subjects ?? []).map(s=><option key={s.id} value={s.id}>{s.subject_code} — {s.title}</option>)}</select></label>
-            <label className="text-sm font-medium">Note type<select name="note_type" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5"><option value="module">Individual module</option><option value="complete_subject">Complete subject</option></select></label>
+            <label className="text-sm font-medium">Content category<select name="content_type" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5"><option value="short_notes">Short notes</option><option value="cheat_sheet">Cheat sheets</option><option value="important_questions">Important questions (8–10 exam-focused questions)</option></select></label><label className="text-sm font-medium">Coverage<select name="note_type" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5"><option value="module">Individual module</option><option value="complete_subject">Complete subject</option></select></label>
             <label className="text-sm font-medium">Title<input name="title" required placeholder="Module 1 — Introduction" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
             <label className="text-sm font-medium">Module number (1–10; used for module notes)<input name="module_number" type="number" min="1" max="10" defaultValue="1" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
-            <label className="text-sm font-medium">Price (INR)<input name="price_rupees" type="number" min="0" step="1" required placeholder="29" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
+            <label className="text-sm font-medium">Price (INR)<input name="price_rupees" type="number" min="9" step="1" required placeholder="29" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
             <label className="text-sm font-medium">Google Drive file ID<input name="drive_file_id" required placeholder="Paste the file ID, not a public link" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
             <label className="text-sm font-medium md:col-span-2">Description <span className="text-[#888]">(optional)</span><textarea name="description" rows={2} className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
             <div className="md:col-span-2"><p className="mb-3 text-xs leading-5 text-[#777b70]">The Drive file ID is stored in an admin-only table. Do not make the PDF publicly accessible. Secure student delivery will be added with the payment integration.</p><button disabled={!subjects?.length} className="rounded-xl bg-[#20221f] px-5 py-3 text-sm font-semibold text-white disabled:opacity-40">Publish note</button></div>
@@ -91,7 +91,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           <h2 className="text-lg font-semibold">Recently added notes</h2>
           <div className="mt-4 divide-y divide-[#eeeeea]">
             {!notes?.length && <p className="py-6 text-sm text-[#777b70]">No notes published yet.</p>}
-            {(notes ?? []).map(note=><div key={note.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-semibold">{note.title}</p><p className="mt-1 text-xs text-[#777b70]">{subjectById.get(note.subject_id)?.subject_code ?? "Subject"} · {note.note_type === "module" ? `Module ${note.module_number}` : "Complete subject"}</p></div><div className="text-right"><p className="font-semibold">₹{(note.price_paise/100).toFixed(0)}</p><p className="text-xs text-[#778344]">{note.is_published ? "Published" : "Draft"}</p></div></div>)}
+            {(notes ?? []).map(note=><div key={note.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-semibold">{note.title}</p><p className="mt-1 text-xs text-[#777b70]">{subjectById.get(note.subject_id)?.subject_code ?? "Subject"} · {note.content_type === "short_notes" ? "Short notes" : note.content_type === "cheat_sheet" ? "Cheat sheet" : "Important questions"} · {note.note_type === "module" ? `Module ${note.module_number}` : "Complete subject"}</p></div><div className="text-right"><p className="font-semibold">₹{(note.price_paise/100).toFixed(0)}</p><p className="text-xs text-[#778344]">{note.is_published ? "Published" : "Draft"}</p></div></div>)}
           </div>
         </section>
         <p className="mt-8 text-center text-xs text-[#898c84]">Cramgineer · Admin access is checked on the server for every dashboard request and write action.</p>
