@@ -1,9 +1,9 @@
 import { ArrowRight, BookOpen, FileText, Search, ShieldCheck, Sparkles } from "lucide-react";
 import GoogleSignInButton from "@/components/google-sign-in-button";
 
-const semesters = [
-  { number: "03", name: "Third Semester", detail: "Core subjects and exam-ready notes", subjects: "Coming soon", href: "#catalog" },
-  { number: "05", name: "Fifth Semester", detail: "Core subjects and exam-ready notes", subjects: "Coming soon", href: "#catalog" },
+const schemes = [
+  { year: "2022", detail: "Explore notes for the 2022 VTU scheme", semester: "5th semester", href: "/scheme/2022" },
+  { year: "2025", detail: "Explore notes for the 2025 VTU scheme", semester: "3rd semester", href: "/scheme/2025" },
 ];
 
 export default function Home() {
@@ -29,7 +29,7 @@ export default function Home() {
           <h1 className="max-w-xl text-5xl font-semibold leading-[1.08] tracking-[-0.055em] md:text-6xl">Study smarter.<br/><span className="text-[#879b42]">Write better.</span><br/>Stress less.</h1>
           <p className="mt-6 max-w-lg text-base leading-7 text-[#6c7067]">Clear, structured and affordable notes to help you prepare for your VTU examinations — one module at a time.</p>
           <a href="#catalog" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#20221f] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#3c4135]">Explore notes <ArrowRight size={16}/></a>
-          <p className="mt-4 text-xs text-[#898c84]">Starting with 3rd and 5th semester.</p>
+          <p className="mt-4 text-xs text-[#898c84]">Currently supporting 2022 and 2025 VTU schemes.</p>
         </div>
         <div className="relative">
           <div className="absolute -inset-5 rounded-[2rem] bg-[#eef0e5] blur-2xl"/>
@@ -45,9 +45,9 @@ export default function Home() {
 
       <section id="catalog" className="border-y border-[#e9e8e2] bg-white py-16">
         <div className="mx-auto max-w-6xl px-5">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#879b42]">The catalogue</p><h2 className="mt-3 text-3xl font-semibold tracking-tight">Choose your semester.</h2><p className="mt-2 text-sm text-[#777b70]">Find the subject notes you need, without the clutter.</p></div><div className="flex items-center gap-2 rounded-full border border-[#e9e8e2] px-4 py-2.5 text-sm text-[#96988f]"><Search size={16}/> Search coming soon</div></div>
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#879b42]">The catalogue</p><h2 className="mt-3 text-3xl font-semibold tracking-tight">Choose your VTU scheme.</h2><p className="mt-2 text-sm text-[#777b70]">Select your scheme to view the available semester and subjects.</p></div><div className="flex items-center gap-2 rounded-full border border-[#e9e8e2] px-4 py-2.5 text-sm text-[#96988f]"><Search size={16}/> Search coming soon</div></div>
           <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {semesters.map((semester)=><a href={semester.href} key={semester.number} className="group rounded-2xl border border-[#e9e8e2] bg-[#fbfaf8] p-6 transition hover:-translate-y-1 hover:border-[#cdd6a9] hover:shadow-lg"><div className="flex items-start justify-between"><span className="text-5xl font-semibold tracking-[-.06em] text-[#d0d5bd]">{semester.number}</span><span className="grid h-10 w-10 place-items-center rounded-full border border-[#e4e6dc] bg-white transition group-hover:bg-[#20221f] group-hover:text-white"><ArrowRight size={17}/></span></div><h3 className="mt-8 text-xl font-semibold">{semester.name}</h3><p className="mt-2 text-sm text-[#777b70]">{semester.detail}</p><div className="mt-6 flex items-center justify-between border-t border-[#e8e8df] pt-4 text-xs text-[#85887f]"><span>{semester.subjects}</span><span className="font-semibold text-[#7e9040]">Explore semester</span></div></a>)}
+            {schemes.map((scheme)=><a href={scheme.href} key={scheme.year} className="group rounded-2xl border border-[#e9e8e2] bg-[#fbfaf8] p-6 transition hover:-translate-y-1 hover:border-[#cdd6a9] hover:shadow-lg"><div className="flex items-start justify-between"><span className="text-5xl font-semibold tracking-[-.06em] text-[#d0d5bd]">{scheme.year}</span><span className="grid h-10 w-10 place-items-center rounded-full border border-[#e4e6dc] bg-white transition group-hover:bg-[#20221f] group-hover:text-white"><ArrowRight size={17}/></span></div><h3 className="mt-8 text-xl font-semibold">{scheme.year} Scheme</h3><p className="mt-2 text-sm text-[#777b70]">{scheme.detail}</p><div className="mt-6 flex items-center justify-between border-t border-[#e8e8df] pt-4 text-xs text-[#85887f]"><span>Currently: {scheme.semester}</span><span className="font-semibold text-[#7e9040]">Explore scheme</span></div></a>)}
           </div>
         </div>
       </section>
