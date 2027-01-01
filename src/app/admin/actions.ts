@@ -59,13 +59,16 @@ export async function createNote(formData: FormData) {
   const subject_id = String(formData.get("subject_id") ?? "");
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
+  const content_type = String(formData.get("content_type") ?? "");
   const note_type = String(formData.get("note_type") ?? "");
   const moduleRaw = String(formData.get("module_number") ?? "");
   const priceRupees = Number(formData.get("price_rupees"));
   const drive_file_id = String(formData.get("drive_file_id") ?? "").trim();
 
   if (!subject_id || !title || !drive_file_id || !Number.isFinite(priceRupees) || priceRupees < 0 ||
-      !["module", "complete_subject"].includes(note_type)) {
+      !["module", "complete_subject"].includes(note_type) ||
+      !["short_notes", "cheat_sheet", "important_questions"].includes(content_type) ||
+      (content_type === "important_questions" && priceRupees < 9)) {
     redirect("/admin?error=Check%20all%20note%20fields");
   }
   const module_number = note_type === "module" ? Number(moduleRaw) : null;
@@ -74,7 +77,7 @@ export async function createNote(formData: FormData) {
   }
 
   const { data: note, error } = await supabase.from("notes").insert({
-    subject_id, title, description: description || null, note_type,
+    subject_id, title, description: description || null, content_type, note_type,
     module_number, price_paise: Math.round(priceRupees * 100), is_published: true,
   }).select("id").single();
 
