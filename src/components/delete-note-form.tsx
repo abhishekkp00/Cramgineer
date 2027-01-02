@@ -1,28 +1,34 @@
 "use client";
 
-import { AdminSubmitButton } from "@/components/admin-submit-button";
+import { useFormStatus } from "react-dom";
 
-type DeleteNoteFormProps = {
-  noteId: string;
+type DeleteNoteButtonProps = {
   action: (formData: FormData) => void | Promise<void>;
 };
 
-export function DeleteNoteForm({ noteId, action }: DeleteNoteFormProps) {
-  function confirmDelete(event: React.FormEvent<HTMLFormElement>) {
+export function DeleteNoteButton({ action }: DeleteNoteButtonProps) {
+  const { pending } = useFormStatus();
+
+  function confirmDelete(event: React.MouseEvent<HTMLButtonElement>) {
     if (!window.confirm("Delete this note from Cramgineer? Its PDF link will be detached. This cannot be undone.")) {
       event.preventDefault();
     }
   }
 
   return (
-    <form action={action} onSubmit={confirmDelete}>
-      <input type="hidden" name="id" value={noteId} />
-      <AdminSubmitButton
-        pendingLabel="Deleting..."
-        className="rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
-      >
-        Delete content
-      </AdminSubmitButton>
-    </form>
+    <button
+      type="submit"
+      formAction={action}
+      onClick={confirmDelete}
+      disabled={pending}
+      className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:cursor-wait disabled:opacity-70"
+    >
+      {pending ? (
+        <>
+          <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" />
+          Deleting...
+        </>
+      ) : "Delete content"}
+    </button>
   );
 }
