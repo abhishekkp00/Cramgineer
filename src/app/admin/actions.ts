@@ -46,10 +46,37 @@ export async function createSubject(formData: FormData) {
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();
   if (!semester_id || !subject_code || !title) redirect("/admin?error=Complete%20the%20subject%20fields");
+  // Subject codes are unique within a semester, not across all schemes.
+  const normalizedCode = subject_code.toUpperCase();
+  const { data: existingSubject, error: lookupError } = await supabase
+    .from("subjects")
+    .select("id")
+    .eq("semester_id", semester_id)
+    .ilike("subject_code", normalizedCode)
+    .maybeSingle();
+
+  if (lookupError) {
+    console.error("Subject duplicate check failed:", lookupError.message, lookupError.code);
+    redirect("/admin?error=Could%20not%20validate%20subject%20code");
+  }
+  if (existingSubject) {
+    redirect("/admin?error=This%20subject%20code%20already%20exists%20in%20the%20selected%20semester");
+  }
+
   const { error } = await supabase.from("subjects").insert({
-    semester_id, subject_code, title, description: description || null, is_published: true,
+    semester_id,
+    subject_code: normalizedCode,
+    title,
+    description: description || null,
+    is_published: true,
   });
-  if (error) redirect("/admin?error=Could%20not%20create%20subject.%20Check%20duplicate%20code.");
+  if (error) {
+    console.error("Subject creation failed:", error.message, error.code);
+    if (error.code === "23505") {
+      redirect("/admin?error=This%20subject%20code%20already%20exists%20in%20the%20selected%20semester");
+    }
+    redirect("/admin?error=Could%20not%20create%20subject");
+  }
   revalidatePath("/admin");
   redirect("/admin?success=Subject%20created");
 }
