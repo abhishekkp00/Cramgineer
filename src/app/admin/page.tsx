@@ -20,7 +20,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     supabase.from("notes").select("*", { count: "exact", head: true }),
     supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "student"),
     supabase.from("semesters").select("id,scheme,semester_number,name").order("scheme").order("semester_number"),
-    supabase.from("subjects").select("id,title,subject_code,semester_id").order("title"),
+    supabase.from("subjects").select("id,title,subject_code,semester_id,description").order("title"),
     supabase.from("notes").select("id,title,description,content_type,note_type,module_number,price_paise,is_published,subject_id").order("created_at", { ascending: false }),
     supabase.from("note_assets").select("note_id,drive_file_id"),
   ]);
