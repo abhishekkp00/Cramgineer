@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BookOpen, FileText, GraduationCap, IndianRupee, Plus, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
-import { createNote, createSemester, createSubject } from "./actions";
+import { createNote, createSemester, createSubject, updateNote, updateSemester, updateSubject } from "./actions";
 
 type SearchParams = Promise<{ success?: string; error?: string }>;
 
@@ -14,18 +14,20 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   const { data: profile } = await supabase.from("profiles").select("role,email,full_name").eq("id", user.id).single();
   if (profile?.role !== "admin") redirect("/");
 
-  const [{ count: semesterCount }, { count: subjectCount }, { count: noteCount }, { count: studentCount }, { data: semesters }, { data: subjects }, { data: notes }] = await Promise.all([
+  const [{ count: semesterCount }, { count: subjectCount }, { count: noteCount }, { count: studentCount }, { data: semesters }, { data: subjects }, { data: notes }, { data: noteAssets }] = await Promise.all([
     supabase.from("semesters").select("*", { count: "exact", head: true }),
     supabase.from("subjects").select("*", { count: "exact", head: true }),
     supabase.from("notes").select("*", { count: "exact", head: true }),
     supabase.from("profiles").select("*", { count: "exact", head: true }).eq("role", "student"),
     supabase.from("semesters").select("id,scheme,semester_number,name").order("scheme").order("semester_number"),
     supabase.from("subjects").select("id,title,subject_code,semester_id").order("title"),
-    supabase.from("notes").select("id,title,content_type,note_type,module_number,price_paise,is_published,subject_id").order("created_at", { ascending: false }).limit(20),
+    supabase.from("notes").select("id,title,description,content_type,note_type,module_number,price_paise,is_published,subject_id").order("created_at", { ascending: false }),
+    supabase.from("note_assets").select("note_id,drive_file_id"),
   ]);
 
   const semesterById = new Map((semesters ?? []).map(s => [s.id, s.name]));
   const subjectById = new Map((subjects ?? []).map(s => [s.id, s]));
+  const assetByNoteId = new Map((noteAssets ?? []).map(a => [a.note_id, a.drive_file_id]));
   const statCards = [
     { label: "Semesters", value: semesterCount ?? 0, icon: GraduationCap },
     { label: "Subjects", value: subjectCount ?? 0, icon: BookOpen },
@@ -87,11 +89,40 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
           </form>
         </section>
 
-        <section className="mt-6 rounded-2xl border border-[#e7e8df] bg-white p-6">
-          <h2 className="text-lg font-semibold">Recently added notes</h2>
+        <section className="mt-6 grid gap-6 lg:grid-cols-2">
+          <div className="rounded-2xl border border-[#e7e8df] bg-white p-6"><h2 className="text-lg font-semibold">Manage semesters</h2>
+            <div className="mt-3 divide-y divide-[#eeeeea]">{(semesters ?? []).map(s => <details key={s.id} className="py-3"><summary className="cursor-pointer text-sm font-semibold">{s.scheme} Scheme · {s.name} — Edit</summary>
+              <form action={updateSemester} className="mt-3 grid gap-3"><input type="hidden" name="id" value={s.id}/>
+                <label className="text-sm">Scheme<select name="scheme" defaultValue={s.scheme} className="mt-1 w-full rounded-xl border px-3 py-2"><option value="2022">2022</option><option value="2025">2025</option></select></label>
+                <label className="text-sm">Semester number<select name="semester_number" defaultValue={String(s.semester_number)} className="mt-1 w-full rounded-xl border px-3 py-2"><option value="5">5</option><option value="3">3</option></select></label>
+                <label className="text-sm">Display name<input name="name" required defaultValue={s.name} className="mt-1 w-full rounded-xl border px-3 py-2"/></label>
+                <button className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</button></form></details>)}</div>
+          </div>
+          <div className="rounded-2xl border border-[#e7e8df] bg-white p-6"><h2 className="text-lg font-semibold">Manage subjects</h2>
+            <div className="mt-3 divide-y divide-[#eeeeea]">{(subjects ?? []).map(s => <details key={s.id} className="py-3"><summary className="cursor-pointer text-sm font-semibold">{s.subject_code} — {s.title} · Edit</summary>
+              <form action={updateSubject} className="mt-3 grid gap-3"><input type="hidden" name="id" value={s.id}/>
+                <label className="text-sm">Semester<select name="semester_id" defaultValue={s.semester_id} className="mt-1 w-full rounded-xl border px-3 py-2">{(semesters ?? []).map(sem=><option key={sem.id} value={sem.id}>{sem.scheme} Scheme · {sem.name}</option>)}</select></label>
+                <label className="text-sm">Subject code<input name="subject_code" required defaultValue={s.subject_code} className="mt-1 w-full rounded-xl border px-3 py-2"/></label>
+                <label className="text-sm">Subject name<input name="title" required defaultValue={s.title} className="mt-1 w-full rounded-xl border px-3 py-2"/></label>
+                <label className="text-sm">Description<input name="description" defaultValue={s.description ?? ""} className="mt-1 w-full rounded-xl border px-3 py-2"/></label>
+                <button className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</button></form></details>)}</div>
+          </div>
+        </section>
+        <section className="mt-6 rounded-2xl border border-[#e7e8df] bg-white p-6"><h2 className="text-lg font-semibold">Manage published notes</h2>
           <div className="mt-4 divide-y divide-[#eeeeea]">
             {!notes?.length && <p className="py-6 text-sm text-[#777b70]">No notes published yet.</p>}
-            {(notes ?? []).map(note=><div key={note.id} className="flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="font-semibold">{note.title}</p><p className="mt-1 text-xs text-[#777b70]">{subjectById.get(note.subject_id)?.subject_code ?? "Subject"} · {note.content_type === "short_notes" ? "Short notes" : note.content_type === "cheat_sheet" ? "Cheat sheet" : "Important questions"} · {note.note_type === "module" ? `Module ${note.module_number}` : "Complete subject"}</p></div><div className="text-right"><p className="font-semibold">₹{(note.price_paise/100).toFixed(0)}</p><p className="text-xs text-[#778344]">{note.is_published ? "Published" : "Draft"}</p></div></div>)}
+            {(notes ?? []).map(note=><details key={note.id} className="py-4">
+              <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-3"><div><p className="font-semibold">{note.title}</p><p className="mt-1 text-xs text-[#777b70]">{subjectById.get(note.subject_id)?.subject_code ?? "Subject"} · {note.content_type === "short_notes" ? "Short notes" : note.content_type === "cheat_sheet" ? "Cheat sheet" : "Important questions"} · {note.note_type === "module" ? "Module " + note.module_number : "Complete subject"} · Edit</p></div><div className="text-right"><p className="font-semibold">₹{(note.price_paise/100).toFixed(0)}</p><p className="text-xs text-[#778344]">{note.is_published ? "Published" : "Draft"}</p></div></summary>
+              <form action={updateNote} className="mt-4 grid gap-3 rounded-xl bg-[#f8f8f4] p-4 md:grid-cols-2"><input type="hidden" name="id" value={note.id}/>
+                <label className="text-sm">Subject<select name="subject_id" defaultValue={note.subject_id} required className="mt-1 w-full rounded-xl border bg-white px-3 py-2">{(subjects ?? []).map(s=><option key={s.id} value={s.id}>{s.subject_code} — {s.title}</option>)}</select></label>
+                <label className="text-sm">Category<select name="content_type" defaultValue={note.content_type} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"><option value="short_notes">Short notes</option><option value="cheat_sheet">Cheat sheets</option><option value="important_questions">Important questions</option></select></label>
+                <label className="text-sm">Coverage<select name="note_type" defaultValue={note.note_type} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"><option value="module">Individual module</option><option value="complete_subject">Complete subject</option></select></label>
+                <label className="text-sm">Title<input name="title" required defaultValue={note.title} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
+                <label className="text-sm">Module number<input name="module_number" type="number" min="1" max="10" defaultValue={note.module_number ?? 1} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
+                <label className="text-sm">Price (INR)<input name="price_rupees" type="number" min="0" step="1" required defaultValue={note.price_paise/100} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
+                <label className="text-sm md:col-span-2">Google Drive PDF link or file ID<input name="drive_file_id" required defaultValue={assetByNoteId.get(note.id) ?? ""} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
+                <label className="text-sm md:col-span-2">Description<textarea name="description" rows={2} defaultValue={note.description ?? ""} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
+                <button className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</button></form></details>)}}
           </div>
         </section>
         <p className="mt-8 text-center text-xs text-[#898c84]">Cramgineer · Admin access is checked on the server for every dashboard request and write action.</p>
