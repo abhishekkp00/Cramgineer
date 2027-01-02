@@ -120,3 +120,98 @@ export async function createNote(formData: FormData) {
   revalidatePath("/");
   redirect("/admin?success=Note%20published");
 }
+
+
+export async function updateSemester(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const scheme = String(formData.get("scheme") ?? "");
+  const semester_number = Number(formData.get("semester_number"));
+  const name = String(formData.get("name") ?? "").trim();
+  if (!id || !name || !((scheme === "2022" && semester_number === 5) || (scheme === "2025" && semester_number === 3))) {
+    redirect("/admin?error=Enter%20valid%20semester%20details");
+  }
+  const { error } = await supabase.from("semesters").update({ scheme, semester_number, name }).eq("id", id);
+  if (error) {
+    console.error("Semester update failed:", error.message, error.code);
+    redirect("/admin?error=Could%20not%20update%20semester");
+  }
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?success=Semester%20updated");
+}
+
+export async function updateSubject(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const semester_id = String(formData.get("semester_id") ?? "");
+  const subject_code = String(formData.get("subject_code") ?? "").trim().toUpperCase();
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  if (!id || !semester_id || !subject_code || !title) redirect("/admin?error=Complete%20the%20subject%20fields");
+  const { data: duplicate, error: lookupError } = await supabase.from("subjects")
+    .select("id").eq("semester_id", semester_id).ilike("subject_code", subject_code).neq("id", id).maybeSingle();
+  if (lookupError) {
+    console.error("Subject update duplicate check failed:", lookupError.message, lookupError.code);
+    redirect("/admin?error=Could%20not%20validate%20subject%20code");
+  }
+  if (duplicate) redirect("/admin?error=This%20subject%20code%20already%20exists%20in%20the%20selected%20semester");
+  const { error } = await supabase.from("subjects")
+    .update({ semester_id, subject_code, title, description: description || null }).eq("id", id);
+  if (error) {
+    console.error("Subject update failed:", error.message, error.code);
+    redirect("/admin?error=Could%20not%20update%20subject");
+  }
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?success=Subject%20updated");
+}
+
+export async function updateNote(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const subject_id = String(formData.get("subject_id") ?? "");
+  const title = String(formData.get("title") ?? "").trim();
+  const description = String(formData.get("description") ?? "").trim();
+  const content_type = String(formData.get("content_type") ?? "");
+  const note_type = String(formData.get("note_type") ?? "");
+  const moduleRaw = String(formData.get("module_number") ?? "");
+  const priceRupees = Number(formData.get("price_rupees"));
+  const driveInput = String(formData.get("drive_file_id") ?? "").trim();
+  const driveMatch = driveInput.match(/(?:\/file\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);
+  const drive_file_id = driveMatch?.[1] ?? driveInput;
+  if (!id || !subject_id || !title || !drive_file_id || !Number.isFinite(priceRupees) || priceRupees < 0 ||
+      !["module", "complete_subject"].includes(note_type) ||
+      !["short_notes", "cheat_sheet", "important_questions"].includes(content_type) ||
+      (content_type === "important_questions" && priceRupees < 9)) {
+    redirect("/admin?error=Check%20all%20note%20fields");
+  }
+  const module_number = note_type === "module" ? Number(moduleRaw) : null;
+  if (note_type === "module" && (!Number.isInteger(module_number) || module_number! < 1 || module_number! > 10)) {
+    redirect("/admin?error=Choose%20a%20valid%20module");
+  }
+  const { error } = await supabase.from("notes").update({
+    subject_id, title, description: description || null, content_type, note_type,
+    module_number, price_paise: Math.round(priceRupees * 100),
+  }).eq("id", id);
+  if (error) {
+    console.error("Note update failed:", error.message, error.code);
+    redirect("/admin?error=Could%20not%20update%20note");
+  }
+  const { data: existingAsset, error: assetLookupError } = await supabase.from("note_assets")
+    .select("note_id").eq("note_id", id).maybeSingle();
+  if (assetLookupError) {
+    console.error("Note asset lookup failed:", assetLookupError.message, assetLookupError.code);
+    redirect("/admin?error=Could%20not%20verify%20the%20Drive%20file");
+  }
+  const assetResult = existingAsset
+    ? await supabase.from("note_assets").update({ drive_file_id }).eq("note_id", id)
+    : await supabase.from("note_assets").insert({ note_id: id, drive_file_id });
+  if (assetResult.error) {
+    console.error("Note asset update failed:", assetResult.error.message, assetResult.error.code);
+    redirect("/admin?error=Could%20not%20update%20the%20private%20Drive%20file%20ID");
+  }
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?success=Note%20updated");
+}
