@@ -25,7 +25,6 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
     supabase.from("note_assets").select("note_id,drive_file_id"),
   ]);
 
-  const semesterById = new Map((semesters ?? []).map(s => [s.id, s.name]));
   const subjectById = new Map((subjects ?? []).map(s => [s.id, s]));
   const assetByNoteId = new Map((noteAssets ?? []).map(a => [a.note_id, a.drive_file_id]));
   const statCards = [
