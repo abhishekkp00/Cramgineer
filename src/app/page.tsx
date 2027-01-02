@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { ArrowRight, BookOpenText, Check, FileText, ShieldCheck, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, BookOpenText, Check, ShieldCheck, Sparkles } from "lucide-react";
 import GoogleSignInButton from "@/components/google-sign-in-button";
 
 const schemes = [
@@ -19,10 +20,10 @@ export default function Home() {
     <main className="min-h-screen overflow-hidden bg-[#fbf8f0] text-[#14264a]">
       <header className="relative z-10 border-b border-[#e8e0ce] bg-[#fffdf8]">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
-          <a href="/" aria-label="Cramgineer home" className="flex items-center gap-2.5">
+          <Link href="/" aria-label="Cramgineer home" className="flex items-center gap-2.5">
             <Image src="/cramgineer-mark.svg" alt="Cramgineer" width={46} height={46} priority className="h-[46px] w-[46px]"/>
             <span className="text-xl font-black tracking-[-.045em]">cramgineer<span className="text-[#e8b900]">.</span></span>
-          </a>
+          </Link>
           <nav className="hidden items-center gap-8 text-sm font-semibold text-[#52617b] md:flex">
             <a href="#catalog" className="transition hover:text-[#d49d00]">Browse notes</a>
             <a href="#how-it-works" className="transition hover:text-[#d49d00]">How it works</a>
@@ -80,12 +81,12 @@ export default function Home() {
         <div className="mx-auto max-w-6xl px-5">
           <div className="max-w-2xl"><p className="text-xs font-black uppercase tracking-[.2em] text-[#a17b00]">Choose your curriculum</p><h2 className="mt-3 text-3xl font-black tracking-[-.04em] md:text-4xl">Start with your VTU scheme.</h2><p className="mt-3 text-sm leading-6 text-[#66718a]">Pick the scheme you follow to see the available semesters, subjects, and study resources.</p></div>
           <div className="mt-9 grid gap-5 md:grid-cols-2">
-            {schemes.map(scheme=><a href={scheme.href} key={scheme.year} className="group relative overflow-hidden rounded-2xl border border-[#e6decd] bg-[#fbf8f0] p-6 transition duration-200 hover:-translate-y-1 hover:border-[#d8b73e] hover:shadow-[0_18px_40px_-28px_rgba(20,38,74,.35)] sm:p-8">
+            {schemes.map(scheme=><Link href={scheme.href} key={scheme.year} className="group relative overflow-hidden rounded-2xl border border-[#e6decd] bg-[#fbf8f0] p-6 transition duration-200 hover:-translate-y-1 hover:border-[#d8b73e] hover:shadow-[0_18px_40px_-28px_rgba(20,38,74,.35)] sm:p-8">
               <div className="absolute -right-8 -top-10 h-36 w-36 rounded-full border-[22px] border-[#f3e7bd]/60 transition group-hover:scale-110"/>
               <div className="relative flex items-start justify-between"><div><span className="inline-flex rounded-md bg-[#f5e9bd] px-2.5 py-1 text-[10px] font-black tracking-[.14em] text-[#876700]">{scheme.stamp}</span><p className="mt-5 text-5xl font-black tracking-[-.07em]">{scheme.year}</p></div><span className="grid h-11 w-11 place-items-center rounded-full bg-[#14264a] text-white transition group-hover:translate-x-1"><ArrowRight size={18}/></span></div>
               <h3 className="relative mt-5 text-xl font-black">{scheme.year} Scheme</h3><p className="relative mt-2 max-w-sm text-sm leading-6 text-[#66718a]">{scheme.detail}</p>
               <div className="relative mt-7 flex items-center justify-between border-t border-[#e5ddca] pt-4 text-xs"><span className="font-semibold text-[#778198]">Currently listed: {scheme.semester}</span><span className="font-black text-[#9a7800]">Explore scheme ↗</span></div>
-            </a>)}
+            </Link>)}
           </div>
         </div>
       </section>
