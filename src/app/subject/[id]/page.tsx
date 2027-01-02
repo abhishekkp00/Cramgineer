@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowLeft, FileText, Layers3, ListChecks, NotebookPen } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import PurchaseButton from "@/components/purchase-button";
+import NotePreviewButton from "@/components/note-preview-button";
 
 const categories = [
   { id: "short_notes", title: "Short Notes", subtitle: "Concise, module-wise study notes.", icon: NotebookPen },
@@ -60,7 +61,7 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
               {categoryNotes.length === 0 ? <p className="mt-5 rounded-xl bg-[#fffdf8] px-4 py-4 text-sm text-[#7a8497]">Resources will be added here soon.</p> : <div className="mt-5 divide-y divide-[#eeeeea] border-t border-[#eee7d9]">
                 {categoryNotes.map(note=><article key={note.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-start gap-3"><FileText size={18} className="mt-0.5 shrink-0 text-[#a17b00]"/><div><h3 className="font-semibold">{note.title}</h3><p className="mt-1 text-xs text-[#7a8497]">{note.note_type === "module" ? `Module ${note.module_number}` : "Complete subject"}</p>{note.description && <p className="mt-2 text-sm text-[#66718a]">{note.description}</p>}</div></div>
-                  <div className="flex items-center justify-between gap-4 sm:justify-end"><span className="text-lg font-semibold">₹{(note.price_paise / 100).toFixed(0)}</span>{ownedNoteIds.has(note.id) ? <Link href={`/materials/${note.id}`} className="rounded-xl bg-[#f5e9bd] px-4 py-2.5 text-xs font-semibold text-[#657a31]">Open material</Link> : <PurchaseButton noteId={note.id} pricePaise={note.price_paise} />}</div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end"><span className="text-lg font-semibold">₹{(note.price_paise / 100).toFixed(0)}</span>{ownedNoteIds.has(note.id) ? <Link href={`/materials/${note.id}`} className="rounded-xl bg-[#f5e9bd] px-4 py-2.5 text-xs font-semibold text-[#657a31]">Open material</Link> : <><NotePreviewButton noteId={note.id} /><PurchaseButton noteId={note.id} pricePaise={note.price_paise} /></>}</div>
                 </article>)}
               </div>}
               {categoryId === "important_questions" && <p className="mt-4 text-xs text-[#7a8497]">Price starts at ₹9. Each published set should contain 8–10 exam-specific questions.</p>}
