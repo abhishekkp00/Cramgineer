@@ -251,3 +251,38 @@ export async function updateNote(formData: FormData) {
   revalidatePath("/");
   redirect("/admin?success=Note%20updated");
 }
+
+
+export async function deleteNote(formData: FormData) {
+  const supabase = await requireAdmin();
+  const id = String(formData.get("id") ?? "").trim();
+  if (!id) redirect("/admin?error=Invalid%20note%20selection");
+
+  // Preserve purchase records and student entitlements. A note with any purchase
+  // history must not be hard-deleted from the catalogue.
+  const { data: purchase, error: purchaseError } = await supabase
+    .from("purchases")
+    .select("id,status")
+    .eq("note_id", id)
+    .limit(1)
+    .maybeSingle();
+
+  if (purchaseError) {
+    console.error("Delete note purchase check failed:", purchaseError.message, purchaseError.code);
+    redirect("/admin?error=Could%20not%20verify%20purchase%20history");
+  }
+  if (purchase) {
+    redirect("/admin?error=Cannot%20delete%20a%20note%20with%20purchase%20history.%20Keep%20it%20for%20student%20records");
+  }
+
+  const { error } = await supabase.from("notes").delete().eq("id", id);
+  if (error) {
+    console.error("Note deletion failed:", error.message, error.code);
+    redirect("/admin?error=Could%20not%20delete%20this%20note");
+  }
+
+  // note_assets is removed by its note_id ON DELETE CASCADE relationship.
+  revalidatePath("/admin");
+  revalidatePath("/");
+  redirect("/admin?success=Note%20deleted");
+}
