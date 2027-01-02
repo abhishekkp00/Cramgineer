@@ -92,7 +92,7 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
 
             <footer className="flex flex-col gap-2 border-t border-[#e8e0ce] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <p className="text-xs leading-5 text-[#66718a]">Like what you see? Purchase the full notes to unlock every page.</p>
-              <button type="button" onClick={closePreview} className="rounded-xl bg-[#14264a] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#203b6d]">Close preview & purchase</button>
+              <button type="button" onClick={closePreview} className="rounded-xl bg-[#14264a] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#203b6d]">Back to purchase options</button>
             </footer>
           </section>
         </div>
