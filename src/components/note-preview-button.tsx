@@ -7,6 +7,7 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   useEffect(() => () => {
@@ -17,6 +18,7 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
     setOpen(true);
     setLoading(true);
     setFailed(false);
+    setErrorMessage("");
     setPreviewUrl((current) => {
       if (current) URL.revokeObjectURL(current);
       return null;
@@ -24,11 +26,21 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
 
     try {
       const response = await fetch(`/api/notes/${noteId}/preview`, { cache: "no-store" });
-      if (!response.ok) throw new Error("Preview request failed");
+      if (!response.ok) {
+        let message = "Preview request failed (HTTP " + response.status + ").";
+        try {
+          const details = await response.json();
+          if (typeof details.error === "string") message = details.error;
+        } catch {
+          // Keep the HTTP status message if the server did not return JSON.
+        }
+        throw new Error(message);
+      }
       const pdf = await response.blob();
       if (pdf.type && !pdf.type.includes("pdf")) throw new Error("Preview response was not a PDF");
       setPreviewUrl(URL.createObjectURL(pdf));
-    } catch {
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Preview request failed.");
       setFailed(true);
     } finally {
       setLoading(false);
@@ -83,7 +95,7 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
               {failed && (
                 <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-[#f7f7f2] px-6 text-center">
                   <p className="font-bold text-[#14264a]">Preview is temporarily unavailable.</p>
-                  <p className="text-sm text-[#66718a]">Please try again in a moment.</p>
+                  <p className="max-w-lg text-sm text-[#66718a]">{errorMessage || "Please try again in a moment."}</p>
                   <button type="button" onClick={showPreview} className="mt-2 rounded-lg bg-[#14264a] px-4 py-2 text-sm font-bold text-white">Retry preview</button>
                 </div>
               )}
