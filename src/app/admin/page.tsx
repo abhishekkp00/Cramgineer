@@ -122,7 +122,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                 <label className="text-sm">Price (INR)<input name="price_rupees" type="number" min="0" step="1" required defaultValue={note.price_paise/100} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
                 <label className="text-sm md:col-span-2">Google Drive PDF link or file ID<input name="drive_file_id" required defaultValue={assetByNoteId.get(note.id) ?? ""} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
                 <label className="text-sm md:col-span-2">Description<textarea name="description" rows={2} defaultValue={note.description ?? ""} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
-                <button className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</button></form></details>)}}
+                <button className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</button></form></details>)}
           </div>
         </section>
         <p className="mt-8 text-center text-xs text-[#898c84]">Cramgineer · Admin access is checked on the server for every dashboard request and write action.</p>
