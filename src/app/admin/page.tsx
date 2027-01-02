@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { BookOpen, FileText, GraduationCap, IndianRupee, Plus, ShieldCheck } from "lucide-react";
+import { BookOpen, FileText, GraduationCap, Plus, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { createNote, createSemester, createSubject, updateNote, updateSemester, updateSubject } from "./actions";
 
