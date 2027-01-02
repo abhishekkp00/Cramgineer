@@ -5,7 +5,6 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { downloadPrivateDrivePdf } from "@/lib/google-drive";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
 
 const BUCKET = "note-previews";
 
