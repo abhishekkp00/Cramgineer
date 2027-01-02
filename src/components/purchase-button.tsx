@@ -29,7 +29,7 @@ declare global {
   }
 }
 
-export default function PurchaseButton({ noteId, pricePaise }: { noteId: string; pricePaise: number }) {
+export default function PurchaseButton({ noteId }: { noteId: string; pricePaise: number }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
 
