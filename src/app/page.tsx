@@ -51,7 +51,7 @@ export default function Home() {
         <div className="relative mx-auto w-full max-w-[490px]">
           <div className="absolute -right-10 -top-10 h-36 w-36 rounded-full bg-[#f4d66f]/35 blur-2xl"/>
           <div className="absolute -bottom-8 -left-8 h-40 w-40 rounded-full bg-[#dce4f1] blur-2xl"/>
-          <div className="relative rotate-[1.2deg] rounded-[1.7rem] border border-[#e6ddc9] bg-[#fffdf8] p-5 shadow-[0_28px_75px_-38px_rgba(28,39,61,.38)] sm:p-7">
+          <div className="group/preview relative rounded-[1.7rem] p-[1px] transition-all duration-500 ease-out hover:-translate-y-3 hover:rotate-0 hover:scale-[1.015] hover:shadow-[0_38px_90px_-34px_rgba(20,38,74,.42)] focus-within:-translate-y-2 motion-reduce:transform-none"><div className="pointer-events-none absolute -inset-1 rounded-[1.8rem] bg-[conic-gradient(from_180deg,#e7bd36,#fff2b8,#9db5df,#e7bd36)] opacity-0 blur-md transition-opacity duration-500 group-hover/preview:opacity-80"/><div className="relative rotate-[1.2deg] rounded-[1.7rem] border border-[#e6ddc9] bg-[#fffdf8] p-5 shadow-[0_28px_75px_-38px_rgba(28,39,61,.38)] transition-transform duration-500 ease-out group-hover/preview:rotate-0 sm:p-7">
             <div className="flex items-center justify-between border-b border-[#e9e2d3] pb-4">
               <div><p className="text-[10px] font-black uppercase tracking-[.2em] text-[#a18425]">A look inside</p><h2 className="mt-1 text-lg font-black">Study notes, made clear.</h2></div>
               <Image src="/cramgineer-mark.svg" alt="" width={36} height={36}/>
@@ -72,7 +72,7 @@ export default function Home() {
               </div>
             </div>
             <div className="mt-4 flex items-center justify-between text-[10px] font-bold text-[#66738a]"><span className="inline-flex items-center gap-1.5"><BookOpenText size={13}/> Built for focused revision</span><span>01 / 24</span></div>
-          </div>
+          </div></div>
           <div className="absolute -bottom-5 right-2 rounded-xl border border-[#e8dfca] bg-white px-4 py-3 shadow-lg sm:-right-5"><p className="text-[10px] font-bold uppercase tracking-wider text-[#9a7a11]">Study with structure</p><p className="mt-1 text-xs font-bold text-[#14264a]">One module at a time.</p></div>
         </div>
       </section>
