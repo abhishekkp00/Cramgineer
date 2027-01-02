@@ -9,10 +9,33 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
   const [failed, setFailed] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [obscured, setObscured] = useState(false);
 
   useEffect(() => () => {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
+
+  useEffect(() => {
+    if (!open) { setObscured(false); return; }
+    const obscure = () => setObscured(true);
+    const reveal = () => setObscured(document.visibilityState !== "visible");
+    const blockPrintShortcut = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "p") {
+        event.preventDefault();
+        setObscured(true);
+      }
+    };
+    document.addEventListener("visibilitychange", reveal);
+    window.addEventListener("blur", obscure);
+    window.addEventListener("focus", reveal);
+    window.addEventListener("keydown", blockPrintShortcut);
+    return () => {
+      document.removeEventListener("visibilitychange", reveal);
+      window.removeEventListener("blur", obscure);
+      window.removeEventListener("focus", reveal);
+      window.removeEventListener("keydown", blockPrintShortcut);
+    };
+  }, [open]);
 
   async function showPreview() {
     setOpen(true);
@@ -79,14 +102,14 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
             <header className="flex items-center justify-between gap-3 border-b border-[#e8e0ce] px-4 py-3 sm:px-6">
               <div>
                 <h2 id="note-preview-title" className="font-black text-[#14264a]">Free note preview</h2>
-                <p className="mt-0.5 text-xs text-[#66718a]">Only the first two pages are available here.</p>
+                <p className="mt-0.5 text-xs text-[#66718a]">First two pages · Watermarked preview</p>
               </div>
               <button type="button" onClick={closePreview} aria-label="Close preview" className="grid h-9 w-9 place-items-center rounded-full border border-[#e8e0ce] text-[#66718a] hover:bg-[#f5f1e8]">
                 <X size={18}/>
               </button>
             </header>
 
-            <div className="relative min-h-[55vh] flex-1 bg-[#e9e9e6]">
+            <div className="preview-protected relative min-h-[55vh] flex-1 bg-[#e9e9e6]" onContextMenu={(event) => event.preventDefault()}>
               {loading && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-[#f7f7f2] text-sm font-semibold text-[#66718a]">
                   <LoaderCircle size={18} className="animate-spin"/> Preparing your preview...
@@ -99,7 +122,8 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
                   <button type="button" onClick={showPreview} className="mt-2 rounded-lg bg-[#14264a] px-4 py-2 text-sm font-bold text-white">Retry preview</button>
                 </div>
               )}
-              {previewUrl && <iframe src={previewUrl + "#toolbar=0&navpanes=0"} title="First two pages of the study notes" className="h-[65vh] min-h-[55vh] w-full bg-white"/>}
+              {previewUrl && <iframe src={previewUrl + "#toolbar=0&navpanes=0"} title="Watermarked first two pages of the study notes" className="h-[65vh] min-h-[55vh] w-full bg-white"/>
+              {obscured && <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black px-6 text-center text-white"><span className="text-lg font-black tracking-[.18em]">PREVIEW HIDDEN</span><span className="text-sm text-white/70">Return to this tab to continue viewing.</span></div>}}
             </div>
 
             <footer className="flex flex-col gap-2 border-t border-[#e8e0ce] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
