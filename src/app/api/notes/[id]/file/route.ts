@@ -5,8 +5,9 @@ import { downloadPrivateDrivePdf } from "@/lib/google-drive";
 
 export const runtime = "nodejs";
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const downloadRequested = new URL(request.url).searchParams.get("download") === "1";
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
@@ -36,7 +37,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       status: 200,
       headers: {
         "Content-Type": driveResponse.headers.get("content-type") ?? "application/pdf",
-        "Content-Disposition": `inline; filename="cramgineer-${id}.pdf"`,
+        "Content-Disposition": `${downloadRequested ? "attachment" : "inline"}; filename="cramgineer-${id}.pdf"`,
         "Cache-Control": "private, no-store, max-age=0",
         "X-Content-Type-Options": "nosniff",
       },
