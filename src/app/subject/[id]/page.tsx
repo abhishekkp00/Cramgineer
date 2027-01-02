@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen, FileText, Layers3, ListChecks, NotebookPen } from "lucide-react";
+import Image from "next/image";
+import { ArrowLeft, FileText, Layers3, ListChecks, NotebookPen } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import PurchaseButton from "@/components/purchase-button";
 
@@ -39,7 +40,7 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
 
   return (
     <main className="min-h-screen bg-[#f7f7f2] text-[#20221f]">
-      <header className="border-b border-[#e6e7de] bg-white"><div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4"><Link href="/" className="flex items-center gap-2 font-bold text-lg"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#20221f] text-[#d9f27a]"><BookOpen size={18}/></span>Cramgineer</Link><Link href={`/scheme/${semester.scheme}`} className="flex items-center gap-2 text-sm text-[#73776c] hover:text-black"><ArrowLeft size={16}/> Back to scheme</Link></div></header>
+      <header className="border-b border-[#e6e7de] bg-white"><div className="mx-auto flex max-w-5xl items-center justify-between px-5 py-4"><Link href="/" className="flex items-center gap-2 font-bold text-lg"><Image src="/cramgineer-mark.svg" alt="Cramgineer logo" width={38} height={38} priority className="h-[38px] w-[38px]"/>Cramgineer</Link><Link href={`/scheme/${semester.scheme}`} className="flex items-center gap-2 text-sm text-[#73776c] hover:text-black"><ArrowLeft size={16}/> Back to scheme</Link></div></header>
       <div className="mx-auto max-w-5xl px-5 py-12">
         <p className="text-xs font-bold uppercase tracking-[.18em] text-[#879b42]">{semester.scheme} Scheme · {semester.name}</p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight md:text-4xl">{subject.title}</h1>
