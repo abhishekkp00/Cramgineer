@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { BookOpen, FileText, GraduationCap, Plus, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { AdminSubmitButton } from "@/components/admin-submit-button";
-import { createNote, createSemester, createSubject, updateNote, updateSemester, updateSubject } from "./actions";
+import { DeleteNoteForm } from "@/components/delete-note-form";
+import { createNote, createSemester, createSubject, deleteNote, updateNote, updateSemester, updateSubject } from "./actions";
 
 type SearchParams = Promise<{ success?: string; error?: string }>;
 
@@ -96,7 +97,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                 <label className="text-sm">Scheme<select name="scheme" defaultValue={s.scheme} className="mt-1 w-full rounded-xl border px-3 py-2"><option value="2022">2022</option><option value="2025">2025</option></select></label>
                 <label className="text-sm">Semester number<select name="semester_number" defaultValue={String(s.semester_number)} className="mt-1 w-full rounded-xl border px-3 py-2"><option value="5">5</option><option value="3">3</option></select></label>
                 <label className="text-sm">Display name<input name="name" required defaultValue={s.name} className="mt-1 w-full rounded-xl border px-3 py-2"/></label>
-                <AdminSubmitButton pendingLabel="Saving changes..." className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</AdminSubmitButton></form></details>)}</div>
+                <div className="flex flex-wrap items-center gap-3"><AdminSubmitButton pendingLabel="Saving changes..." className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</AdminSubmitButton><DeleteNoteForm noteId={note.id} action={deleteNote} /></div></form></details>)}</div>
           </div>
           <div className="rounded-2xl border border-[#e7e8df] bg-white p-6"><h2 className="text-lg font-semibold">Manage subjects</h2>
             <div className="mt-3 divide-y divide-[#eeeeea]">{(subjects ?? []).map(s => <details key={s.id} className="py-3"><summary className="cursor-pointer text-sm font-semibold">{s.subject_code} — {s.title} · Edit</summary>
