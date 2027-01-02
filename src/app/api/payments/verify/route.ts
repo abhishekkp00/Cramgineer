@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { notifyPaidPurchase } from "@/lib/purchase-notification";
 
 export const runtime = "nodejs";
 
@@ -81,6 +82,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Payment was verified but access update failed. Contact support with your payment ID." }, { status: 500 });
     }
 
+    await notifyPaidPurchase(purchase.id, new URL(request.url).origin);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Payment verification route failed:", error);
