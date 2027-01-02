@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 async function requireAdmin() {
   const supabase = await createClient();
@@ -226,6 +227,15 @@ export async function updateNote(formData: FormData) {
   if (note_type === "module" && (!Number.isInteger(module_number) || module_number! < 1 || module_number! > 10)) {
     redirect("/admin?error=Choose%20a%20valid%20module");
   }
+
+  const { error: previewCleanupError } = await createAdminClient().storage
+    .from("note-previews")
+    .remove([id + ".pdf"]);
+  if (previewCleanupError) {
+    console.error("Note preview cleanup failed:", previewCleanupError.message);
+    redirect("/admin?error=Could%20not%20refresh%20the%20note%20preview");
+  }
+
   const { error } = await supabase.from("notes").update({
     subject_id, title, description: description || null, content_type, note_type,
     module_number, price_paise: Math.round(priceRupees * 100),
@@ -273,6 +283,14 @@ export async function deleteNote(formData: FormData) {
   }
   if (purchase) {
     redirect("/admin?error=Cannot%20delete%20a%20note%20with%20purchase%20history.%20Keep%20it%20for%20student%20records");
+  }
+
+  const { error: previewCleanupError } = await createAdminClient().storage
+    .from("note-previews")
+    .remove([id + ".pdf"]);
+  if (previewCleanupError) {
+    console.error("Deleted note preview cleanup failed:", previewCleanupError.message);
+    redirect("/admin?error=Could%20not%20remove%20the%20public%20preview");
   }
 
   const { error } = await supabase.from("notes").delete().eq("id", id);
