@@ -105,6 +105,42 @@ export async function createNote(formData: FormData) {
     redirect("/admin?error=Choose%20a%20valid%20module");
   }
 
+  // Reject repeat submissions before creating another note or Drive asset record.
+  // A retry with the same subject, title, category and coverage is treated as a duplicate.
+  let duplicateQuery = supabase.from("notes")
+    .select("id")
+    .eq("subject_id", subject_id)
+    .ilike("title", title)
+    .eq("content_type", content_type)
+    .eq("note_type", note_type);
+
+  duplicateQuery = module_number === null
+    ? duplicateQuery.is("module_number", null)
+    : duplicateQuery.eq("module_number", module_number);
+
+  const { data: existingNote, error: duplicateError } = await duplicateQuery.limit(1).maybeSingle();
+  if (duplicateError) {
+    console.error("Duplicate note check failed:", duplicateError.message, duplicateError.code);
+    redirect("/admin?error=Could%20not%20check%20for%20an%20existing%20note");
+  }
+  if (existingNote) {
+    redirect("/admin?error=This%20note%20already%20exists.%20Open%20Manage%20published%20notes%20to%20edit%20it");
+  }
+
+  const { data: existingAsset, error: driveLookupError } = await supabase
+    .from("note_assets")
+    .select("note_id")
+    .eq("drive_file_id", drive_file_id)
+    .limit(1)
+    .maybeSingle();
+  if (driveLookupError) {
+    console.error("Drive file duplicate check failed:", driveLookupError.message, driveLookupError.code);
+    redirect("/admin?error=Could%20not%20verify%20the%20Drive%20file");
+  }
+  if (existingAsset) {
+    redirect("/admin?error=This%20Google%20Drive%20file%20is%20already%20attached%20to%20a%20note");
+  }
+
   const { data: note, error } = await supabase.from("notes").insert({
     subject_id, title, description: description || null, content_type, note_type,
     module_number, price_paise: Math.round(priceRupees * 100), is_published: true,
