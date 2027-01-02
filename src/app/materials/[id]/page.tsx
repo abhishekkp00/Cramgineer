@@ -37,7 +37,7 @@ export default async function MaterialPage({ params }: { params: Promise<{ id: s
   if (!note) notFound();
 
   const subjectValue = Array.isArray(note.subject) ? note.subject[0] : note.subject;
-  const semesterValue = subjectValue && Array.isArray(subjectValue.semester) ? subjectValue.semester[0] : subjectValue?.semester;
+  const semesterValue = (subjectValue && Array.isArray(subjectValue.semester) ? subjectValue.semester[0] : subjectValue?.semester) as { name: string; scheme: string } | null | undefined;
   const categoryLabel = note.content_type === "cheat_sheet" ? "Cheat sheet" : note.content_type === "important_questions" ? "Important questions" : "Short notes";
 
   return (
