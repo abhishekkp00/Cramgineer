@@ -97,7 +97,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                 <label className="text-sm">Scheme<select name="scheme" defaultValue={s.scheme} className="mt-1 w-full rounded-xl border px-3 py-2"><option value="2022">2022</option><option value="2025">2025</option></select></label>
                 <label className="text-sm">Semester number<select name="semester_number" defaultValue={String(s.semester_number)} className="mt-1 w-full rounded-xl border px-3 py-2"><option value="5">5</option><option value="3">3</option></select></label>
                 <label className="text-sm">Display name<input name="name" required defaultValue={s.name} className="mt-1 w-full rounded-xl border px-3 py-2"/></label>
-                <div className="flex flex-wrap items-center gap-3"><AdminSubmitButton pendingLabel="Saving changes..." className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</AdminSubmitButton><DeleteNoteButton action={deleteNote} /></div></form></details>)}</div>
+                <AdminSubmitButton pendingLabel="Saving changes..." className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</AdminSubmitButton></form></details>)}</div>
           </div>
           <div className="rounded-2xl border border-[#e7e8df] bg-white p-6"><h2 className="text-lg font-semibold">Manage subjects</h2>
             <div className="mt-3 divide-y divide-[#eeeeea]">{(subjects ?? []).map(s => <details key={s.id} className="py-3"><summary className="cursor-pointer text-sm font-semibold">{s.subject_code} — {s.title} · Edit</summary>
@@ -123,7 +123,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                 <label className="text-sm">Price (INR)<input name="price_rupees" type="number" min="0" step="1" required defaultValue={note.price_paise/100} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
                 <label className="text-sm md:col-span-2">Google Drive PDF link or file ID<input name="drive_file_id" required defaultValue={assetByNoteId.get(note.id) ?? ""} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
                 <label className="text-sm md:col-span-2">Description<textarea name="description" rows={2} defaultValue={note.description ?? ""} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
-                <AdminSubmitButton pendingLabel="Saving changes..." className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</AdminSubmitButton></form></details>)}
+                <div className="flex flex-wrap items-center gap-3"><AdminSubmitButton pendingLabel="Saving changes..." className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</AdminSubmitButton><DeleteNoteButton action={deleteNote} /></div></form></details>)}
           </div>
         </section>
         <p className="mt-8 text-center text-xs text-[#898c84]">Cramgineer · Admin access is checked on the server for every dashboard request and write action.</p>
