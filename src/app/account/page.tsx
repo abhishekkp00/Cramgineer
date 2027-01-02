@@ -43,9 +43,24 @@ export default async function AccountPage() {
     .eq("student_id", user.id)
     .eq("status", "paid");
 
+  type LibraryNote = {
+    id: string;
+    title: string;
+    description: string | null;
+    content_type: string;
+    note_type: string;
+    module_number: number | null;
+    price_paise: number;
+    subject: {
+      id: string;
+      title: string;
+      subject_code: string;
+    } | null;
+  };
+
   const ownedNotes = (purchases ?? [])
     .map((purchase) => purchase.note)
-    .filter((note): note is NonNullable<typeof note> => Boolean(note));
+    .filter(Boolean) as unknown as LibraryNote[];
 
   return (
     <main className="min-h-screen bg-[#fbf8f0] text-[#14264a]">
