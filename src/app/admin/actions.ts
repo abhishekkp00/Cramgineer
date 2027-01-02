@@ -63,7 +63,9 @@ export async function createNote(formData: FormData) {
   const note_type = String(formData.get("note_type") ?? "");
   const moduleRaw = String(formData.get("module_number") ?? "");
   const priceRupees = Number(formData.get("price_rupees"));
-  const drive_file_id = String(formData.get("drive_file_id") ?? "").trim();
+  const driveInput = String(formData.get("drive_file_id") ?? "").trim();
+  const driveMatch = driveInput.match(/(?:\/file\/d\/|[?&]id=)([a-zA-Z0-9_-]+)/);
+  const drive_file_id = driveMatch?.[1] ?? driveInput;
 
   if (!subject_id || !title || !drive_file_id || !Number.isFinite(priceRupees) || priceRupees < 0 ||
       !["module", "complete_subject"].includes(note_type) ||
