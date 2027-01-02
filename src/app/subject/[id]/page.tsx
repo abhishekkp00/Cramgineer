@@ -25,18 +25,21 @@ export default async function SubjectPage({ params }: { params: Promise<{ id: st
   if (!subject) notFound();
 
   const semester = Array.isArray(subject.semesters) ? subject.semesters[0] : subject.semesters;
-  const { data: { user } } = await supabase.auth.getUser();
+  // These reads do not depend on each other, so run them together.
+  const [{ data: { user } }, { data: notes }] = await Promise.all([
+    supabase.auth.getUser(),
+    supabase
+      .from("notes")
+      .select("id,title,description,content_type,note_type,module_number,price_paise")
+      .eq("subject_id", subject.id)
+      .eq("is_published", true)
+      .order("module_number"),
+  ]);
+
   const { data: purchases } = user
     ? await supabase.from("purchases").select("note_id").eq("student_id", user.id).eq("status", "paid")
     : { data: [] as { note_id: string }[] };
   const ownedNoteIds = new Set((purchases ?? []).map((purchase) => purchase.note_id));
-
-  const { data: notes } = await supabase
-    .from("notes")
-    .select("id,title,description,content_type,note_type,module_number,price_paise")
-    .eq("subject_id", subject.id)
-    .eq("is_published", true)
-    .order("module_number");
 
   return (
     <main className="min-h-screen bg-[#fbf8f0] text-[#14264a]">
