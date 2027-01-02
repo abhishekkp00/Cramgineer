@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BookOpen, FileText, GraduationCap, Plus, ShieldCheck } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
+import { AdminSubmitButton } from "@/components/admin-submit-button";
 import { createNote, createSemester, createSubject, updateNote, updateSemester, updateSubject } from "./actions";
 
 type SearchParams = Promise<{ success?: string; error?: string }>;
@@ -58,7 +59,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             <form action={createSemester} className="space-y-4">
               <label className="block text-sm font-medium">VTU scheme<select name="scheme" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5"><option value="2022">2022 Scheme</option><option value="2025">2025 Scheme</option></select></label><label className="block text-sm font-medium">Semester number<select name="semester_number" required className="mt-1.5 w-full rounded-xl border border-[#dedfd5] bg-white px-3 py-2.5"><option value="5">5th semester (2022 scheme)</option><option value="3">3rd semester (2025 scheme)</option></select></label>
               <label className="block text-sm font-medium">Display name<input name="name" required placeholder="e.g. Third Semester" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
-              <button className="rounded-xl bg-[#20221f] px-5 py-2.5 text-sm font-semibold text-white">Save semester</button>
+              <AdminSubmitButton pendingLabel="Saving semester..." className="rounded-xl bg-[#20221f] px-5 py-2.5 text-sm font-semibold text-white">Save semester</AdminSubmitButton>
             </form>
           </div>
 
@@ -69,7 +70,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
               <label className="block text-sm font-medium">Subject code<input name="subject_code" required placeholder="BCS501" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
               <label className="block text-sm font-medium">Subject name<input name="title" required placeholder="Database Management Systems" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
               <label className="block text-sm font-medium">Description <span className="text-[#888]">(optional)</span><input name="description" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
-              <button disabled={!semesters?.length} className="rounded-xl bg-[#20221f] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">Save subject</button>
+              <AdminSubmitButton disabled={!semesters?.length} pendingLabel="Saving subject..." className="rounded-xl bg-[#20221f] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-40">Save subject</AdminSubmitButton>
             </form>
           </div>
         </section>
@@ -84,7 +85,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
             <label className="text-sm font-medium">Price (INR)<input name="price_rupees" type="number" min="0" step="1" required placeholder="29" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
             <label className="text-sm font-medium">Google Drive PDF link or file ID<input name="drive_file_id" required placeholder="Paste the private Google Drive link or file ID" className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
             <label className="text-sm font-medium md:col-span-2">Description <span className="text-[#888]">(optional)</span><textarea name="description" rows={2} className="mt-1.5 w-full rounded-xl border border-[#dedfd5] px-3 py-2.5 font-normal"/></label>
-            <div className="md:col-span-2"><p className="mb-3 text-xs leading-5 text-[#777b70]">Paste the normal Google Drive file URL or its ID. Keep the PDF restricted (not public) and share it with the Google service-account email configured for Cramgineer. Students receive an account-verified access link after payment.</p><button disabled={!subjects?.length} className="rounded-xl bg-[#20221f] px-5 py-3 text-sm font-semibold text-white disabled:opacity-40">Publish note</button></div>
+            <div className="md:col-span-2"><p className="mb-3 text-xs leading-5 text-[#777b70]">Paste the normal Google Drive file URL or its ID. Keep the PDF restricted (not public) and share it with the Google service-account email configured for Cramgineer. Students receive an account-verified access link after payment.</p><AdminSubmitButton disabled={!subjects?.length} pendingLabel="Publishing note..." className="rounded-xl bg-[#20221f] px-5 py-3 text-sm font-semibold text-white disabled:opacity-40">Publish note</AdminSubmitButton></div>
           </form>
         </section>
 
@@ -95,7 +96,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                 <label className="text-sm">Scheme<select name="scheme" defaultValue={s.scheme} className="mt-1 w-full rounded-xl border px-3 py-2"><option value="2022">2022</option><option value="2025">2025</option></select></label>
                 <label className="text-sm">Semester number<select name="semester_number" defaultValue={String(s.semester_number)} className="mt-1 w-full rounded-xl border px-3 py-2"><option value="5">5</option><option value="3">3</option></select></label>
                 <label className="text-sm">Display name<input name="name" required defaultValue={s.name} className="mt-1 w-full rounded-xl border px-3 py-2"/></label>
-                <button className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</button></form></details>)}</div>
+                <AdminSubmitButton pendingLabel="Saving changes..." className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</AdminSubmitButton></form></details>)}</div>
           </div>
           <div className="rounded-2xl border border-[#e7e8df] bg-white p-6"><h2 className="text-lg font-semibold">Manage subjects</h2>
             <div className="mt-3 divide-y divide-[#eeeeea]">{(subjects ?? []).map(s => <details key={s.id} className="py-3"><summary className="cursor-pointer text-sm font-semibold">{s.subject_code} — {s.title} · Edit</summary>
@@ -104,7 +105,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                 <label className="text-sm">Subject code<input name="subject_code" required defaultValue={s.subject_code} className="mt-1 w-full rounded-xl border px-3 py-2"/></label>
                 <label className="text-sm">Subject name<input name="title" required defaultValue={s.title} className="mt-1 w-full rounded-xl border px-3 py-2"/></label>
                 <label className="text-sm">Description<input name="description" defaultValue={s.description ?? ""} className="mt-1 w-full rounded-xl border px-3 py-2"/></label>
-                <button className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</button></form></details>)}</div>
+                <AdminSubmitButton pendingLabel="Saving changes..." className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</AdminSubmitButton></form></details>)}</div>
           </div>
         </section>
         <section className="mt-6 rounded-2xl border border-[#e7e8df] bg-white p-6"><h2 className="text-lg font-semibold">Manage published notes</h2>
@@ -121,7 +122,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
                 <label className="text-sm">Price (INR)<input name="price_rupees" type="number" min="0" step="1" required defaultValue={note.price_paise/100} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
                 <label className="text-sm md:col-span-2">Google Drive PDF link or file ID<input name="drive_file_id" required defaultValue={assetByNoteId.get(note.id) ?? ""} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
                 <label className="text-sm md:col-span-2">Description<textarea name="description" rows={2} defaultValue={note.description ?? ""} className="mt-1 w-full rounded-xl border bg-white px-3 py-2"/></label>
-                <button className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</button></form></details>)}
+                <AdminSubmitButton pendingLabel="Saving changes..." className="w-fit rounded-xl bg-[#20221f] px-4 py-2 text-sm font-semibold text-white">Save changes</AdminSubmitButton></form></details>)}
           </div>
         </section>
         <p className="mt-8 text-center text-xs text-[#898c84]">Cramgineer · Admin access is checked on the server for every dashboard request and write action.</p>
