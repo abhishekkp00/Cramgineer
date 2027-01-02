@@ -22,23 +22,30 @@ export default async function AccountPage() {
 
   const { data: purchases, error: purchaseError } = await supabase
     .from("purchases")
-    .select("id,note_id")
+    .select(`
+      id,
+      note_id,
+      note:notes!purchases_note_id_fkey (
+        id,
+        title,
+        description,
+        content_type,
+        note_type,
+        module_number,
+        price_paise,
+        subject:subjects!notes_subject_id_fkey (
+          id,
+          title,
+          subject_code
+        )
+      )
+    `)
     .eq("student_id", user.id)
     .eq("status", "paid");
 
-  const noteIds = [...new Set((purchases ?? []).map((purchase) => purchase.note_id))];
-  const { data: notes, error: notesError } = noteIds.length
-    ? await supabase.from("notes").select("id,title,description,content_type,note_type,module_number,price_paise,subject_id").in("id", noteIds)
-    : { data: [], error: null };
-
-  const subjectIds = [...new Set((notes ?? []).map((note) => note.subject_id))];
-  const { data: subjects } = subjectIds.length
-    ? await supabase.from("subjects").select("id,title,subject_code").in("id", subjectIds)
-    : { data: [] };
-
-  const subjectById = new Map((subjects ?? []).map((subject) => [subject.id, subject]));
-  const noteById = new Map((notes ?? []).map((note) => [note.id, note]));
-  const ownedNotes = noteIds.map((id) => noteById.get(id)).filter((note): note is NonNullable<typeof note> => Boolean(note));
+  const ownedNotes = (purchases ?? [])
+    .map((purchase) => purchase.note)
+    .filter((note): note is NonNullable<typeof note> => Boolean(note));
 
   return (
     <main className="min-h-screen bg-[#fbf8f0] text-[#14264a]">
@@ -54,7 +61,7 @@ export default async function AccountPage() {
           <div className="inline-flex items-center gap-2 rounded-full border border-[#dce5d1] bg-white px-3 py-2 text-xs font-semibold text-[#637b3a]"><ShieldCheck size={15}/> Signed in and verified</div>
         </div>
 
-        {purchaseError || notesError ? (
+        {purchaseError ? (
           <div role="alert" className="mt-8 rounded-2xl border border-[#ead8c9] bg-white p-6 text-sm text-[#8a4b2b]">Your library could not be loaded right now. Refresh this page in a moment.</div>
         ) : ownedNotes.length === 0 ? (
           <div className="mt-8 rounded-3xl border border-[#e8e0ce] bg-[#fffdf8] px-6 py-12 text-center">
@@ -66,7 +73,7 @@ export default async function AccountPage() {
         ) : (
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {ownedNotes.map((note) => {
-              const subject = subjectById.get(note.subject_id);
+              const subject = note.subject;
               return (
                 <article key={note.id} className="flex flex-col rounded-2xl border border-[#e8e0ce] bg-[#fffdf8] p-5 shadow-[0_12px_30px_-26px_rgba(20,38,74,.35)]">
                   <div className="flex items-start justify-between gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-[#f5e9bd] text-[#876700]"><FileText size={19}/></span><span className="rounded-full bg-[#edf3e7] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-[#637b3a]">Purchased</span></div>
