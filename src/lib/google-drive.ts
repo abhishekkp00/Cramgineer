@@ -41,13 +41,12 @@ function getGoogleAuthClient() {
 
 export async function downloadPrivateDrivePdf(fileId: string) {
   const client = getGoogleAuthClient();
-  const accessToken = await client.getAccessToken();
-  if (!accessToken.token) throw new Error("Google Cloud did not issue an access token.");
+  const headers = await client.getRequestHeaders();
 
   const response = await fetch(
     `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`,
     {
-      headers: { Authorization: `Bearer ${accessToken.token}` },
+      headers,
       cache: "no-store",
     }
   );
