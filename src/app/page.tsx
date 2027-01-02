@@ -1,4 +1,5 @@
-import { ArrowRight, BookOpen, FileText, Search, ShieldCheck, Sparkles } from "lucide-react";
+import Image from "next/image";
+import { ArrowRight, FileText, Search, ShieldCheck, Sparkles } from "lucide-react";
 import GoogleSignInButton from "@/components/google-sign-in-button";
 
 const schemes = [
@@ -12,7 +13,7 @@ export default function Home() {
       <header className="border-b border-[#e9e8e2] bg-[#fbfaf8]/90">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
           <a href="#" className="flex items-center gap-2.5 font-bold tracking-tight text-xl">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#20221f] text-[#d9f27a]"><BookOpen size={19}/></span>
+            <Image src="/cramgineer-mark.svg" alt="Cramgineer logo" width={42} height={42} priority className="h-[42px] w-[42px]"/>
             cramgineer<span className="text-[#8b9e43]">.</span>
           </a>
           <nav className="hidden items-center gap-8 text-sm text-[#666960] md:flex">
@@ -59,7 +60,7 @@ export default function Home() {
         </div>
       </section>
 
-      <footer className="border-t border-[#e9e8e2] bg-white"><div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-7 text-xs text-[#85887f] sm:flex-row sm:items-center sm:justify-between"><span className="font-semibold text-[#30332b]">cr amgineer.</span><span>Notes for learning. Built for exam season.</span><span>© {new Date().getFullYear()} Cramgineer</span></div></footer>
+      <footer className="border-t border-[#e9e8e2] bg-white"><div className="mx-auto flex max-w-6xl flex-col gap-3 px-5 py-7 text-xs text-[#85887f] sm:flex-row sm:items-center sm:justify-between"><span className="font-semibold text-[#30332b]">cramgineer.</span><span>Notes for learning. Built for exam season.</span><span>© {new Date().getFullYear()} Cramgineer</span></div></footer>
     </main>
   );
 }
