@@ -1,53 +1,62 @@
-import { createSign } from "node:crypto";
+import { ExternalAccountClient } from "google-auth-library";
+import { getVercelOidcToken } from "@vercel/oidc";
 
-function base64url(value: string | Buffer) {
-  return Buffer.from(value).toString("base64url");
-}
+let cachedClient: ExternalAccountClient | null = null;
 
-async function getDriveAccessToken() {
-  const email = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-  const privateKey = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, "\n");
-  if (!email || !privateKey) throw new Error("Google Drive service-account credentials are not configured.");
+function getGoogleAuthClient() {
+  if (cachedClient) return cachedClient;
 
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64url(JSON.stringify({ alg: "RS256", typ: "JWT" }));
-  const claim = base64url(JSON.stringify({
-    iss: email,
-    scope: "https://www.googleapis.com/auth/drive.readonly",
-    aud: "https://oauth2.googleapis.com/token",
-    iat: now,
-    exp: now + 3600,
-  }));
-  const unsigned = `${header}.${claim}`;
-  const signer = createSign("RSA-SHA256");
-  signer.update(unsigned);
-  signer.end();
-  const assertion = `${unsigned}.${signer.sign(privateKey).toString("base64url")}`;
+  const projectNumber = process.env.GCP_PROJECT_NUMBER;
+  const serviceAccountEmail = process.env.GCP_SERVICE_ACCOUNT_EMAIL;
+  const poolId = process.env.GCP_WORKLOAD_IDENTITY_POOL_ID;
+  const providerId = process.env.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID;
+  const audience = process.env.GCP_AUDIENCE;
 
-  const response = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({
-      grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer",
-      assertion,
-    }),
-    cache: "no-store",
-  });
-  const data = await response.json();
-  if (!response.ok || typeof data.access_token !== "string") {
-    throw new Error("Could not authenticate with Google Drive.");
+  if (!projectNumber || !serviceAccountEmail || !poolId || !providerId || !audience) {
+    throw new Error("Google Cloud Workload Identity Federation environment variables are incomplete.");
   }
-  return data.access_token as string;
+
+  const expectedAudience =
+    `https://iam.googleapis.com/projects/${projectNumber}/locations/global/workloadIdentityPools/${poolId}/providers/${providerId}`;
+  if (audience !== expectedAudience) {
+    throw new Error("GCP_AUDIENCE does not match the configured Workload Identity Pool provider.");
+  }
+
+  const client = ExternalAccountClient.fromJSON({
+    type: "external_account",
+    audience,
+    subject_token_type: "urn:ietf:params:oauth:token-type:jwt",
+    token_url: "https://sts.googleapis.com/v1/token",
+    service_account_impersonation_url:
+      `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${serviceAccountEmail}:generateAccessToken`,
+    subject_token_supplier: {
+      getSubjectToken: () => getVercelOidcToken({ audience }),
+    },
+  });
+
+  if (!client) throw new Error("Could not initialize Google Cloud federated credentials.");
+  cachedClient = client;
+  return client;
 }
 
 export async function downloadPrivateDrivePdf(fileId: string) {
-  const token = await getDriveAccessToken();
+  const client = getGoogleAuthClient();
+  const accessToken = await client.getAccessToken();
+  if (!accessToken.token) throw new Error("Google Cloud did not issue an access token.");
+
   const response = await fetch(
     `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`,
-    { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" }
+    {
+      headers: { Authorization: `Bearer ${accessToken.token}` },
+      cache: "no-store",
+    }
   );
+
   if (!response.ok || !response.body) {
+    const message = await response.text().catch(() => "");
+    console.error("Google Drive API error:", response.status, message.slice(0, 500));
     throw new Error(`Google Drive download failed with status ${response.status}.`);
   }
+
   return response;
 }
