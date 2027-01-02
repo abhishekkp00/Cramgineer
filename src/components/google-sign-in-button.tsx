@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
 type AuthUser = { email?: string };
@@ -70,7 +71,7 @@ export default function GoogleSignInButton() {
       ) : user ? (
         <div className="flex flex-col items-end gap-1">
           <span className="max-w-[220px] truncate text-xs text-[#687063]">Signed in as {user.email}</span>
-          {isAdmin && <a href="/admin" className="text-xs font-semibold text-[#71823a] hover:underline">Admin dashboard</a>}
+          <div className="flex items-center gap-3"><Link href="/account" className="text-xs font-semibold text-[#71823a] hover:underline">My library</Link>{isAdmin && <Link href="/admin" className="text-xs font-semibold text-[#71823a] hover:underline">Admin dashboard</Link>}</div>
           <button onClick={signOut} className="rounded-full border border-[#dfe2d5] px-5 py-2 text-sm font-semibold text-[#20221f] hover:bg-white">Sign out</button>
         </div>
       ) : (
