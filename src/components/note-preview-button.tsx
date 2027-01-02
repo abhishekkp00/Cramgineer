@@ -1,17 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Eye, LoaderCircle, X } from "lucide-react";
 
 export default function NotePreviewButton({ noteId }: { noteId: string }) {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
-  function showPreview() {
-    setFailed(false);
-    setLoading(true);
+  useEffect(() => () => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  async function showPreview() {
     setOpen(true);
+    setLoading(true);
+    setFailed(false);
+    setPreviewUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return null;
+    });
+
+    try {
+      const response = await fetch(`/api/notes/${noteId}/preview`, { cache: "no-store" });
+      if (!response.ok) throw new Error("Preview request failed");
+      const pdf = await response.blob();
+      if (pdf.type && !pdf.type.includes("pdf")) throw new Error("Preview response was not a PDF");
+      setPreviewUrl(URL.createObjectURL(pdf));
+    } catch {
+      setFailed(true);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function closePreview() {
+    setOpen(false);
+    setPreviewUrl((current) => {
+      if (current) URL.revokeObjectURL(current);
+      return null;
+    });
   }
 
   return (
@@ -31,7 +60,7 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
           aria-modal="true"
           aria-labelledby="note-preview-title"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setOpen(false);
+            if (event.target === event.currentTarget) closePreview();
           }}
         >
           <section className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[#e8e0ce] bg-[#fffdf8] shadow-2xl">
@@ -40,13 +69,13 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
                 <h2 id="note-preview-title" className="font-black text-[#14264a]">Free note preview</h2>
                 <p className="mt-0.5 text-xs text-[#66718a]">Only the first two pages are available here.</p>
               </div>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close preview" className="grid h-9 w-9 place-items-center rounded-full border border-[#e8e0ce] text-[#66718a] hover:bg-[#f5f1e8]">
+              <button type="button" onClick={closePreview} aria-label="Close preview" className="grid h-9 w-9 place-items-center rounded-full border border-[#e8e0ce] text-[#66718a] hover:bg-[#f5f1e8]">
                 <X size={18}/>
               </button>
             </header>
 
             <div className="relative min-h-[55vh] flex-1 bg-[#e9e9e6]">
-              {loading && !failed && (
+              {loading && (
                 <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 bg-[#f7f7f2] text-sm font-semibold text-[#66718a]">
                   <LoaderCircle size={18} className="animate-spin"/> Preparing your preview...
                 </div>
@@ -58,19 +87,12 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
                   <button type="button" onClick={showPreview} className="mt-2 rounded-lg bg-[#14264a] px-4 py-2 text-sm font-bold text-white">Retry preview</button>
                 </div>
               )}
-              <iframe
-                key={open ? noteId : "closed"}
-                src={open ? `/api/notes/${noteId}/preview#toolbar=0&navpanes=0` : "about:blank"}
-                title="First two pages of the study notes"
-                className="h-[65vh] min-h-[55vh] w-full bg-white"
-                onLoad={() => setLoading(false)}
-                onError={() => { setLoading(false); setFailed(true); }}
-              />
+              {previewUrl && <iframe src={previewUrl + "#toolbar=0&navpanes=0"} title="First two pages of the study notes" className="h-[65vh] min-h-[55vh] w-full bg-white"/>}
             </div>
 
             <footer className="flex flex-col gap-2 border-t border-[#e8e0ce] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <p className="text-xs leading-5 text-[#66718a]">Like what you see? Purchase the full notes to unlock every page.</p>
-              <button type="button" onClick={() => setOpen(false)} className="rounded-xl bg-[#14264a] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#203b6d]">Close preview & purchase</button>
+              <button type="button" onClick={closePreview} className="rounded-xl bg-[#14264a] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#203b6d]">Close preview & purchase</button>
             </footer>
           </section>
         </div>
