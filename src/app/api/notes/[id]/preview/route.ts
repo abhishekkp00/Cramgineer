@@ -124,6 +124,10 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     }
   }
 
+  if (!rawPreview) {
+    return NextResponse.json({ error: "Preview source could not be loaded. Please retry." }, { status: 503 });
+  }
+
   try {
     const watermarked = await addPreviewWatermark(rawPreview, viewerLabel);
     return new NextResponse(watermarked, {
@@ -134,7 +138,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
         "Pragma": "no-cache",
         "X-Content-Type-Options": "nosniff",
         "X-Robots-Tag": "noindex, noarchive",
-        "Content-Security-Policy": "default-src 'none'; sandbox",
       },
     });
   } catch (error) {
