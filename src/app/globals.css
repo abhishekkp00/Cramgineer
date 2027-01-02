@@ -15,3 +15,34 @@ body {
 button, a { -webkit-tap-highlight-color: transparent; }
 ::selection { background: #f6c62c; color: #14264a; }
 a { text-decoration: none; }
+
+.hero-headline {
+  height: 2.1em;
+  overflow: hidden;
+}
+
+.hero-headline-track {
+  display: flex;
+  flex-direction: column;
+  animation: cramgineer-headline-slide 12s cubic-bezier(.65, 0, .35, 1) infinite;
+  will-change: transform;
+}
+
+.hero-headline-slide {
+  display: block;
+  flex: 0 0 2.1em;
+  height: 2.1em;
+}
+
+@keyframes cramgineer-headline-slide {
+  0%, 27% { transform: translateY(0); }
+  33%, 60% { transform: translateY(-2.1em); }
+  66%, 93% { transform: translateY(-4.2em); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-headline { height: auto; }
+  .hero-headline-track { animation: none; }
+  .hero-headline-slide:not(:first-child) { display: none; }
+}
