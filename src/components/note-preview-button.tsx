@@ -123,7 +123,7 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
                 </div>
               )}
               {previewUrl && <iframe src={previewUrl + "#toolbar=0&navpanes=0"} title="Watermarked first two pages of the study notes" className="h-[65vh] min-h-[55vh] w-full bg-white"/>
-              {obscured && <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-2 bg-black px-6 text-center text-white"><span className="text-lg font-black tracking-[.18em]">PREVIEW HIDDEN</span><span className="text-sm text-white/70">Return to this tab to continue viewing.</span></div>}}
+              }
             </div>
 
             <footer className="flex flex-col gap-2 border-t border-[#e8e0ce] bg-white px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
@@ -131,6 +131,7 @@ export default function NotePreviewButton({ noteId }: { noteId: string }) {
               <button type="button" onClick={closePreview} className="rounded-xl bg-[#14264a] px-5 py-2.5 text-sm font-bold text-white transition hover:bg-[#203b6d]">Back to purchase options</button>
             </footer>
           </section>
+          {obscured && <div className="fixed inset-0 z-[120] flex flex-col items-center justify-center gap-2 bg-black px-6 text-center text-white"><span className="text-lg font-black tracking-[.18em]">PREVIEW HIDDEN</span><span className="text-sm text-white/70">Return to this tab to continue viewing.</span></div>}
         </div>
       )}
     </>
