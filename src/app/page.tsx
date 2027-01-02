@@ -36,7 +36,13 @@ export default function Home() {
         <div className="pointer-events-none absolute -left-48 top-10 h-96 w-96 rounded-full bg-[#f7df8d]/25 blur-3xl"/>
         <div className="relative">
           <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#e8d9a7] bg-[#fff9e7] px-4 py-2 text-xs font-bold uppercase tracking-[.12em] text-[#866500]"><Sparkles size={14}/> Made for VTU students</div>
-          <h1 className="max-w-2xl text-[3.2rem] font-black leading-[1.02] tracking-[-.065em] sm:text-6xl md:text-[4.3rem]">Your next exam,<br/><span className="text-[#d8a900]">one page</span> at a time.</h1>
+          <h1 aria-label="Exam ahead? Get exam-ready. Big syllabus? Break it down. Meet Cramgineer. Make every page count." className="hero-headline max-w-2xl text-[3.2rem] font-black leading-[1.02] tracking-[-.065em] sm:text-6xl md:text-[4.3rem]">
+            <span className="hero-headline-track">
+              <span className="hero-headline-slide">Exam ahead?<span className="block text-[#d8a900]">Get exam-ready.</span></span>
+              <span className="hero-headline-slide">Big syllabus?<span className="block text-[#d8a900]">Break it down.</span></span>
+              <span className="hero-headline-slide">Meet Cramgineer.<span className="block text-[#d8a900]">Make every page count.</span></span>
+            </span>
+          </h1>
           <p className="mt-6 max-w-lg text-base leading-7 text-[#5c6880] md:text-lg">Clear, carefully arranged study notes that make tough topics easier to understand and revision easier to manage.</p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href="#catalog" className="inline-flex items-center gap-2 rounded-xl bg-[#14264a] px-6 py-3.5 text-sm font-bold text-white shadow-[0_8px_20px_-10px_rgba(20,38,74,.7)] transition hover:-translate-y-0.5 hover:bg-[#203b6d]">Find your notes <ArrowRight size={17}/></a>
