@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BookOpen, ChevronRight, CircleUserRound, GraduationCap, LibraryBig, LogOut, Pencil, Settings2, ShieldCheck, X } from "lucide-react";
+import { BookOpen, ChevronRight, GraduationCap, LibraryBig, LogOut, Pencil, Settings2, ShieldCheck, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 type Profile = { full_name: string | null; avatar_url: string | null; role: string };
